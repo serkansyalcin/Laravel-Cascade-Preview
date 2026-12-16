@@ -11,6 +11,7 @@ use CascadePreview\Exceptions\UnsupportedSchema;
 use CascadePreview\MySql\ReadConnection;
 use CascadePreview\MySql\SchemaInspector;
 use CascadePreview\MySql\TableDefinition;
+use CascadePreview\Reports\DeleteBlocker;
 use CascadePreview\Reports\DeletePreview;
 use CascadePreview\Reports\TableImpact;
 use InvalidArgumentException;
@@ -89,6 +90,7 @@ final readonly class MySqlCascadeAnalyzer
             }
         }
 
+        $blockers = $this->findBlockers($connection, $definitions, $affected);
         $tables = [new TableImpact($table, 1)];
         unset($affected[$table]);
         ksort($affected, SORT_STRING);
@@ -97,7 +99,41 @@ final readonly class MySqlCascadeAnalyzer
             $tables[] = new TableImpact((string) $name, count($rows));
         }
 
-        return new DeletePreview($this->connectionName, $table, $key, $tables);
+        return new DeletePreview($this->connectionName, $table, $key, $tables, $blockers);
+    }
+
+    /** @return list<DeleteBlocker> */
+    private function findBlockers(ReadConnection $connection, array $definitions, array $affected): array
+    {
+        $blockers = [];
+        foreach ($definitions as $parent) {
+            $keys = array_values($affected[$parent->name] ?? []);
+            foreach ($parent->blockers as $edge) {
+                $total = 0;
+                foreach (array_chunk($keys, $this->limits->batchSize) as $batch) {
+                    $placeholders = implode(', ', array_fill(0, count($batch), '?'));
+                    $parentColumn = ReadConnection::quote($edge->parentColumn);
+                    $childColumn = ReadConnection::quote($edge->childColumn);
+                    $primary = ReadConnection::quote($parent->primaryKey);
+                    $result = $connection->select(
+                        "SELECT COUNT(*) FROM {$connection->table($edge->childTable)} c
+                         JOIN {$connection->table($parent->name)} p ON p.{$parentColumn} = c.{$childColumn}
+                         WHERE p.{$primary} IN ({$placeholders})", $batch,
+                    );
+                    $count = filter_var($result[0][0], FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+                    if ($count === false || $count > PHP_INT_MAX - $total) {
+                        throw new AnalysisLimitExceeded('The blocker reference count exceeds the integer limit.');
+                    }
+                    $total += $count;
+                }
+                if ($total > 0) {
+                    $blockers[] = new DeleteBlocker($edge->name, $edge->childTable, $parent->name, $edge->deleteRule, $total);
+                }
+            }
+        }
+        usort($blockers, static fn (DeleteBlocker $a, DeleteBlocker $b): int => [$a->table, $a->constraint] <=> [$b->table, $b->constraint]);
+
+        return $blockers;
     }
 
     /** @return array<string, TableDefinition> Tables in topological order. */

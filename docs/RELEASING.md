@@ -2,7 +2,7 @@
 
 [v0.1.0](https://github.com/serkansyalcin/laravel-cascade-preview/releases/tag/v0.1.0) is published as a GitHub prerelease and available on [Packagist](https://packagist.org/packages/serkansyalcin/laravel-cascade-preview). The process below records the initial publication procedure.
 
-Before a later release, update the tag trigger, release title, and notes path in `.github/workflows/release.yml` for that version. The current workflow handles `v0.1.0` only.
+For each release, add `docs/releases/vX.Y.Z.md`. The workflow accepts semantic version tags, requires successful master CI on the tagged commit, and publishes the matching release notes.
 
 ## Before tagging
 
@@ -11,7 +11,7 @@ Before a later release, update the tag trigger, release title, and notes path in
 3. Run `composer check` and `composer audit` against fresh dependencies. Resolve failures before release.
 4. Verify the installation and README examples in a clean Laravel application, with and without Filament.
 5. Replace planned examples and compatibility targets with verified instructions. Keep unsupported behavior explicit.
-6. Move the appropriate `Unreleased` changelog entries into a dated `0.1.0` section. Keep a fresh `Unreleased` section at the top.
+6. Move the appropriate `Unreleased` changelog entries into a dated `0.2.0` section. Keep a fresh `Unreleased` section at the top.
 7. Open and merge the release-preparation PR into `master` after review.
 
 ## Repository presentation
@@ -46,13 +46,13 @@ git switch master
 git pull --ff-only origin master
 
 # Wait for the Tests workflow on this exact master commit to succeed.
-git tag -a v0.1.0 -m "Laravel Cascade Preview v0.1.0"
-git push origin v0.1.0
+git tag -a v0.2.0 -m "Laravel Cascade Preview v0.2.0"
+git push origin v0.2.0
 ```
 
-The tag push triggers `.github/workflows/release.yml`. It verifies that the tagged commit belongs to `master` and has a successful Tests run on that exact commit, then publishes a GitHub prerelease using `docs/releases/v0.1.0.md`. If CI is still running, wait for success and rerun the failed Release workflow. The workflow does not publish to Packagist.
+The tag push triggers `.github/workflows/release.yml`. It verifies that the tagged commit belongs to `master` and has a successful Tests run on that exact commit, then publishes a GitHub prerelease using `docs/releases/v0.2.0.md`. If CI is still running, wait for success and rerun the failed Release workflow. The workflow does not publish to Packagist.
 
-If publishing manually instead, create a GitHub release titled **Laravel Cascade Preview v0.1.0** from this tag. Include the supported versions, installation command, a short working example, and known limitations. Select the prerelease flag while the package is being offered for evaluation before a stable 1.0 release. Tags identify reviewed release commits; do not move a published tag to another commit.
+If publishing manually instead, create a GitHub release titled **Laravel Cascade Preview v0.2.0** from this tag. Include the supported versions, installation command, a short working example, and known limitations. Select the prerelease flag while the package is being offered for evaluation before a stable 1.0 release. Tags identify reviewed release commits; do not move a published tag to another commit.
 
 Follow Semantic Versioning. During `0.x`, document any incompatible change prominently and increment the minor version. Fixes that preserve the documented public API increment the patch version. Composer derives package versions from Git tags; do not add a hardcoded `version` field to `composer.json`.
 

@@ -11,6 +11,17 @@
             </tbody>
             <tfoot><tr style="border-top: 1px solid rgb(128 128 128 / .4);"><th scope="row" style="text-align: start; padding-top: .75rem;">Total including this record</th><td style="text-align: end; padding-top: .75rem; font-weight: 600;">{{ number_format($preview->totalAffectedRows()) }}</td></tr></tfoot>
         </table>
+        @if ($preview->hasBlockers())
+            <div role="alert">
+                <p><strong>Potential deletion blockers</strong></p>
+                <ul>
+                    @foreach ($preview->blockers as $blocker)
+                        <li>{{ $blocker->table }}: {{ number_format($blocker->rows) }} references to {{ $blocker->referencedTable }} ({{ $blocker->rule }}, {{ $blocker->constraint }}).</li>
+                    @endforeach
+                </ul>
+                <p>Deletion is disabled. Review these constraints before proceeding.</p>
+            </div>
+        @endif
         <p>Counts may change before deletion. Other constraints can still prevent deletion.</p>
     </div>
 @else

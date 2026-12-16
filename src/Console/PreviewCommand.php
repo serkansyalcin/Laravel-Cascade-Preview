@@ -80,12 +80,15 @@ final class PreviewCommand extends Command
                 $this->line('Cascade preview');
                 $this->table(['Connection', 'Table', 'Key'], [[$preview->connection, $preview->rootTable, (string) $preview->rootKey]]);
                 $this->table(['Table', 'Affected rows'], array_map(static fn ($impact): array => [$impact->table, $impact->rows], $preview->tables));
+                if ($preview->hasBlockers()) {
+                    $this->table(['Blocker table', 'Constraint', 'Rule', 'References'], array_map(static fn ($blocker): array => [$blocker->table, $blocker->constraint, $blocker->rule, $blocker->rows], $preview->blockers));
+                }
                 $this->line('Related rows: '.$preview->totalRelatedRows());
                 $this->line('Total affected rows: '.$preview->totalAffectedRows());
                 $this->line('Read-only preview. Counts may change; other constraints can still prevent deletion.');
             }
 
-            return self::SUCCESS;
+            return $preview->hasBlockers() ? 3 : self::SUCCESS;
         } catch (PDOException) {
             return $this->failureOutput($format, 'DatabaseError', 'A database read failed. Check the connection and permissions.');
         } catch (JsonException) {

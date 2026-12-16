@@ -69,4 +69,10 @@ The account needs `SELECT` access to all relevant tables and visibility of their
 
 Use the same database server and schema that will execute the delete; a read replica may lag. In Laravel, `DB::connection('mysql')->getPdo()` obtains the write connection's PDO handle. The analyzer does not merge tenant connections or discover application-level cascades.
 
-`RESTRICT` and `NO ACTION` can block deletion even when the cascade graph is otherwise supported. `SET NULL` can update rows, but those rows are not cascade deletions. The report is not a deletion-success check. Observers, triggers, queued jobs, external services, and application-managed cascades remain outside this analysis.
+`RESTRICT` and `NO ACTION` references are now included in the blocker report. `SET NULL` can update rows, but those rows are not cascade deletions. The report is not a deletion-success check. Observers, triggers, queued jobs, external services, and application-managed cascades remain outside this analysis.
+
+## Restrictive references
+
+The report includes matching `RESTRICT` and `NO ACTION` references to every affected parent, including cascade descendants. Counts are per constraint, use MySQL comparisons, and do not contribute to cascade totals. Blocker tables do not need a primary key; composite foreign keys and visible cross-schema references remain unsupported. Count queries share `max_queries`; `max_rows` bounds cascade row discovery, not aggregate blocker counts. Server/connection timeouts govern count-query duration.
+
+The report is conservative: references are retained even when the same rows are reachable by a cascade path. MySQL checks constraints during execution, so overlapping paths can require manual review. `hasBlockers()` indicates restrictive references were found, not a simulation of deletion order. An empty list does not guarantee deletion success. Existing metadata-visibility and concurrency limitations apply.

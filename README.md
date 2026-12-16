@@ -11,8 +11,6 @@ See what a delete will affect before you confirm it.
 
 Laravel Cascade Preview counts the rows that MySQL can delete through `ON DELETE CASCADE` foreign keys. It follows nested constraints, counts each affected row once, and returns a per-table report without deleting anything.
 
-> **Available on Packagist:** [v0.1.0](https://packagist.org/packages/serkansyalcin/laravel-cascade-preview) includes MySQL analysis, Laravel integration, and optional Filament 5 actions. This initial 0.x release is offered for evaluation; review the documented scope and limitations before adoption.
-
 ## Filament preview
 
 The confirmation below was captured from a real Filament 5 panel backed by MySQL. Deleting the selected customer affects **909 related rows**, or **910 rows including the customer**, across six tables.
@@ -69,7 +67,7 @@ Related rows                909
 Total affected rows         910
 ```
 
-This is a display example. The package returns data for your UI; it does not run a delete. The development branch also provides the Artisan command documented below. It follows database foreign keys, so you do not need to declare Eloquent relationship methods for the preview.
+Counts follow database foreign keys; Eloquent relationship methods are not required.
 
 ### Without changing your models
 
@@ -127,9 +125,7 @@ composer require serkansyalcin/laravel-cascade-preview
 
 The service provider and facade alias are auto-discovered in a consuming Laravel application. If your application disables package discovery, register `CascadePreview\CascadePreviewServiceProvider` manually. There are no migrations to run.
 
-## Artisan command (unreleased)
-
-Available on the development branch; not included in `v0.1.0`:
+## Artisan command
 
 ```bash
 php artisan cascade:preview 'App\Models\User' 15
@@ -138,11 +134,20 @@ php artisan cascade:preview 'App\Models\User' 15 --connection=tenant
 php artisan cascade:preview 'App\Models\User' 15 --force
 ```
 
-The command previews one persisted record using its fully qualified Eloquent model class. It uses the write connection, respects global scopes when looking up the root, and applies the package configuration limits. String keys retain leading zeroes. `--force` previews physical deletion and includes soft-deleted roots; it never executes a delete. Normal soft-delete previews require this explicit flag.
+Pass the model class and record key. Use `--format=json` for a machine-readable report, `--connection` to select a connection, and `--force` to preview physical deletion of soft-deleted records. The command never deletes data.
 
-Text output lists affected tables and both totals. JSON success output is the report object; failures return `{"error":{"type":"...","message":"..."}}` without a partial report. Exit codes are **0** for a complete preview, **1** for a failed preview, and **2** for invalid command usage. Unsupported `--format` values produce a usage error. Counts do not establish that deletion will succeed.
+Exit codes: **0** complete preview, **1** analysis error, **2** invalid usage, **3** restrictive references found. Root lookup respects model scopes and uses the write connection.
 
-Model lookup follows normal Eloquent retrieval behavior, including retrieval events. The command never calls delete/save or dispatches deletion events. Your application's console access and tenant context remain your responsibility. Binary keys that are not valid UTF-8 cannot be exported directly as JSON.
+## Delete blockers
+
+```php
+$preview = $user->previewDelete();
+
+$preview->hasBlockers();
+$preview->blockers; // Constraint, table, referenced table, rule, and matching rows
+```
+
+The report checks `RESTRICT` and `NO ACTION` references to the selected record and its cascade descendants. Filament shows these references and disables confirmation; the Artisan command returns exit code `3`. Cascade totals remain separate from blocker counts.
 
 ## Configuration
 
@@ -208,7 +213,7 @@ Pass exact physical table names, including any prefix. The direct analyzer uses 
 - Issues only `SELECT` queries. Does not fire model events, alter model attributes, change PDO settings, manage transactions, or cache row counts between previews.
 - Rejects unsaved models, cycles/self-references, composite keys, visible cross-schema cascades, and non-unique referenced keys.
 
-Counts describe potential cascade deletions; they do not prove a delete will succeed. `RESTRICT` or `NO ACTION` constraints can block deletion. `SET NULL` updates, observers, triggers, owner timestamp touches, jobs, and external side effects are outside the count. Authorize access in your application before requesting a preview.
+Counts describe potential cascade deletions; they do not prove a delete will succeed. `RESTRICT` and `NO ACTION` references are included in the blocker report. `SET NULL` updates, observers, triggers, owner timestamp touches, jobs, and external side effects are outside the count. Authorize access in your application before requesting a preview.
 
 The connection must be able to read the relevant tables and see their foreign key metadata. MySQL can hide constraints involving inaccessible tables. Concurrent changes can affect a preview during analysis and before deletion. The analyzer inherits the caller's transaction and isolation context. See the [consistency and permissions requirements](docs/MYSQL.md#consistency-and-permissions).
 

@@ -43,7 +43,9 @@ trait PreviewsCascadeImpact
     {
         $submit = parent::getModalSubmitAction();
 
-        if ($this->cascadeImpact() === null) {
+        $preview = $this->cascadeImpact();
+
+        if ($preview === null || $preview->hasBlockers()) {
             $submit?->disabled();
         }
 
@@ -58,8 +60,10 @@ trait PreviewsCascadeImpact
 
         $result = parent::callBefore();
 
-        if ($this->cascadeImpact() === null) {
-            Notification::make()->danger()->title('Cascade preview unavailable')->body('A complete preview could not be generated. Deletion was stopped.')->send();
+        $preview = $this->cascadeImpact();
+
+        if ($preview === null || $preview->hasBlockers()) {
+            Notification::make()->danger()->title($preview?->hasBlockers() ? 'Deletion blockers detected' : 'Cascade preview unavailable')->body('Deletion was stopped. Review the preview and database constraints.')->send();
 
             $this->halt(shouldRollBackDatabaseTransaction: true);
         }

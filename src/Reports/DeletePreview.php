@@ -16,12 +16,14 @@ final readonly class DeletePreview implements JsonSerializable
      * The root table includes the selected record and any cascading rows in that table.
      *
      * @param  list<TableImpact>  $tables
+     * @param  list<DeleteBlocker>  $blockers
      */
     public function __construct(
         public string $connection,
         public string $rootTable,
         public int|string $rootKey,
         public array $tables,
+        public array $blockers = [],
     ) {
         if (trim($connection) === '' || trim($rootTable) === '') {
             throw new InvalidArgumentException('The connection and root table must not be empty.');
@@ -29,6 +31,15 @@ final readonly class DeletePreview implements JsonSerializable
 
         if (! array_is_list($tables)) {
             throw new InvalidArgumentException('Table impacts must be a list.');
+        }
+
+        if (! array_is_list($blockers)) {
+            throw new InvalidArgumentException('Blockers must be a list.');
+        }
+        foreach ($blockers as $blocker) {
+            if (! $blocker instanceof DeleteBlocker) {
+                throw new InvalidArgumentException('Each blocker must be a DeleteBlocker instance.');
+            }
         }
 
         $seen = [];
@@ -58,6 +69,11 @@ final readonly class DeletePreview implements JsonSerializable
         $this->total = $total;
     }
 
+    public function hasBlockers(): bool
+    {
+        return $this->blockers !== [];
+    }
+
     public function totalAffectedRows(): int
     {
         return $this->total;
@@ -85,7 +101,9 @@ final readonly class DeletePreview implements JsonSerializable
      *     root: array{table: string, key: int|string},
      *     tables: list<array{table: string, rows: int}>,
      *     total_affected_rows: int,
-     *     total_related_rows: int
+     *     total_related_rows: int,
+     *     has_blockers: bool,
+     *     blockers: list<array<string, int|string>>
      * }
      */
     public function toArray(): array
@@ -96,6 +114,8 @@ final readonly class DeletePreview implements JsonSerializable
             'tables' => array_map(static fn (TableImpact $impact): array => $impact->toArray(), $this->tables),
             'total_affected_rows' => $this->totalAffectedRows(),
             'total_related_rows' => $this->totalRelatedRows(),
+            'has_blockers' => $this->hasBlockers(),
+            'blockers' => array_map(static fn (DeleteBlocker $blocker): array => $blocker->toArray(), $this->blockers),
         ];
     }
 
