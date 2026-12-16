@@ -42,11 +42,15 @@ From the reviewed release commit on `master`:
 ```bash
 git switch master
 git pull --ff-only origin master
+
+# Wait for the Tests workflow on this exact master commit to succeed.
 git tag -a v0.1.0 -m "Laravel Cascade Preview v0.1.0"
 git push origin v0.1.0
 ```
 
-Create a GitHub release titled **Laravel Cascade Preview v0.1.0** from this tag. Include the supported versions, installation command, a short working example, and known limitations. Select the prerelease flag while the package is being offered for evaluation before a stable 1.0 release. Tags identify reviewed release commits; do not move a published tag to another commit.
+The tag push triggers `.github/workflows/release.yml`. It verifies that the tagged commit belongs to `master` and has a successful Tests run on that exact commit, then publishes a GitHub prerelease using `docs/releases/v0.1.0.md`. If CI is still running, wait for success and rerun the failed Release workflow. The workflow does not publish to Packagist.
+
+If publishing manually instead, create a GitHub release titled **Laravel Cascade Preview v0.1.0** from this tag. Include the supported versions, installation command, a short working example, and known limitations. Select the prerelease flag while the package is being offered for evaluation before a stable 1.0 release. Tags identify reviewed release commits; do not move a published tag to another commit.
 
 Follow Semantic Versioning. During `0.x`, document any incompatible change prominently and increment the minor version. Fixes that preserve the documented public API increment the patch version. Composer derives package versions from Git tags; do not add a hardcoded `version` field to `composer.json`.
 

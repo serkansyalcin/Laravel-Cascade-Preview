@@ -14,6 +14,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  distribution:
+    name: Package distribution
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: dom, intl, mbstring, xml, xmlwriter, zip
+          tools: composer:v2
+          coverage: none
+      - run: composer update --no-dev --prefer-dist --no-interaction --no-progress
+      - run: composer archive --format=zip --dir=/tmp --file=cascade-preview-distribution
+      - run: php tests/verify-archive.php /tmp/cascade-preview-distribution.zip
+
   test:
     name: Laravel ${{ matrix.laravel }} / PHP ${{ matrix.php }} / ${{ matrix.dependencies }}
     runs-on: ubuntu-latest

@@ -76,5 +76,28 @@
                 "CascadePreview": "CascadePreview\\Facades\\CascadePreview"
             }
         }
+    },
+    "archive": {
+        "exclude": [
+            "/vendor",
+            "/composer.lock",
+            "/.git",
+            "/.github",
+            "/.agents",
+            "/.codex",
+            "/.aws",
+            "/.phpunit.cache",
+            "/.phpunit.result.cache",
+            "/.env",
+            "/.env.*",
+            "/tests",
+            "/phpunit.xml.dist",
+            "/pint.json",
+            "/compose.testing.yml",
+            "/.dockerignore",
+            "/.editorconfig",
+            "/.gitattributes",
+            "/.gitignore"
+        ]
     }
 }
