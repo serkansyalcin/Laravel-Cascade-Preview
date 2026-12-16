@@ -6,6 +6,10 @@ All notable changes to this project will be documented here. Releases follow [Se
 
 ### Added
 
+- `cascade:preview` Artisan command with text/JSON reports, connection override, explicit physical-delete previews, and nonzero failure exit codes.
+
+### Added
+
 - Real Filament panel screenshots and a concise explanation of the confirmation flow.
 
 ### Fixed
