@@ -15,21 +15,43 @@ concurrency:
 
 jobs:
   test:
-    name: PHP ${{ matrix.php }} / ${{ matrix.dependencies }}
+    name: Laravel ${{ matrix.laravel }} / PHP ${{ matrix.php }} / ${{ matrix.dependencies }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         include:
           - php: '8.2'
+            laravel: '12.*'
+            testbench: '10.*'
             dependencies: prefer-lowest
           - php: '8.2'
+            laravel: '12.*'
+            testbench: '10.*'
             dependencies: prefer-stable
           - php: '8.3'
+            laravel: '12.*'
+            testbench: '10.*'
             dependencies: prefer-stable
           - php: '8.4'
+            laravel: '12.*'
+            testbench: '10.*'
             dependencies: prefer-stable
           - php: '8.5'
+            laravel: '12.*'
+            testbench: '10.*'
+            dependencies: prefer-stable
+          - php: '8.3'
+            laravel: '13.*'
+            testbench: '11.*'
+            dependencies: prefer-stable
+          - php: '8.4'
+            laravel: '13.*'
+            testbench: '11.*'
+            dependencies: prefer-stable
+          - php: '8.5'
+            laravel: '13.*'
+            testbench: '11.*'
             dependencies: prefer-stable
     steps:
       - uses: actions/checkout@v4
@@ -42,7 +64,10 @@ jobs:
       - name: Validate package metadata
         run: composer validate --strict
       - name: Install dependencies
-        run: composer update --${{ matrix.dependencies }} --prefer-dist --no-interaction --no-progress
+        run: |
+          composer require "illuminate/support:${{ matrix.laravel }}" --no-update --no-interaction
+          composer require "orchestra/testbench:${{ matrix.testbench }}" --dev --no-update --no-interaction
+          composer update --${{ matrix.dependencies }} --prefer-dist --no-interaction --no-progress
       - name: Run tests
         run: composer test
 
@@ -60,13 +85,20 @@ jobs:
       - run: composer lint
 
   mysql:
-    name: MySQL ${{ matrix.mysql }} / PHP ${{ matrix.php }}
+    name: MySQL ${{ matrix.mysql }} / Laravel ${{ matrix.laravel }} / PHP ${{ matrix.php }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         mysql: ['8.0', '8.4']
-        php: ['8.2', '8.5']
+        laravel: ['12.*', '13.*']
+        include:
+          - laravel: '12.*'
+            testbench: '10.*'
+            php: '8.2'
+          - laravel: '13.*'
+            testbench: '11.*'
+            php: '8.5'
     services:
       mysql:
         image: mysql:${{ matrix.mysql }}
@@ -88,9 +120,15 @@ jobs:
           extensions: dom, mbstring, pdo_mysql, xml, xmlwriter
           coverage: none
           tools: composer:v2
-      - run: composer update --prefer-dist --no-interaction --no-progress
+      - name: Install dependencies
+        run: |
+          composer require "illuminate/support:${{ matrix.laravel }}" --no-update --no-interaction
+          composer require "orchestra/testbench:${{ matrix.testbench }}" --dev --no-update --no-interaction
+          composer update --prefer-dist --no-interaction --no-progress
       - name: Run MySQL integration tests
-        run: composer test:mysql
+        run: |
+          composer test:mysql
+          composer test:laravel-mysql
         env:
           CASCADE_PREVIEW_MYSQL_DSN: mysql:host=127.0.0.1;port=${{ job.services.mysql.ports['3306'] }};charset=utf8mb4
           CASCADE_PREVIEW_MYSQL_USER: root

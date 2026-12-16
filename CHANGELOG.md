@@ -6,6 +6,10 @@ All notable changes to this project will be documented here. Releases follow [Se
 
 ### Added
 
+- Laravel 12/13 integration with an auto-discovered provider, publishable/cacheable configuration, container service, facade, and opt-in `PreviewsCascadeDeletes` model trait.
+- Explicit `previewForceDelete()` support and rejection of normal soft-delete previews.
+- Model connection/write-PDO selection, connection table prefixes, original persisted keys, and validation against database primary key metadata.
+- Testbench coverage for package discovery and configuration, plus Eloquent/MySQL tests for tenant connections, soft deletes, model events, dirty keys, and transaction preservation.
 - Read-only `MySqlCascadeAnalyzer` using MySQL foreign key metadata, with nested cascade counts and deduplication across overlapping paths.
 - Support for physical table prefixes, quoted identifiers, alternate unique referenced keys, string/binary keys, and unsigned BIGINT keys beyond PHP's integer range.
 - Per-preview row, query, and depth limits, with explicit failures for unsupported schemas, missing root records, and failed reads.
@@ -16,4 +20,4 @@ All notable changes to this project will be documented here. Releases follow [Se
 - PHPUnit tests, Laravel Pint formatting, and a PHP 8.2–8.5 GitHub Actions matrix.
 - Contribution guidelines, issue templates, and an incremental release roadmap.
 
-No version has been released yet. Eloquent integration and optional Filament support are planned in separate pull requests.
+No version has been released yet. Optional Filament support is planned in the next focused pull request.

@@ -25,11 +25,15 @@
     },
     "require": {
         "php": "^8.2",
-        "ext-pdo": "*"
+        "ext-pdo": "*",
+        "illuminate/contracts": "^12.0|^13.0",
+        "illuminate/database": "^12.0|^13.0",
+        "illuminate/support": "^12.0|^13.0"
     },
     "require-dev": {
         "laravel/pint": "^1.0",
-        "phpunit/phpunit": "^11.5"
+        "phpunit/phpunit": "^11.5",
+        "orchestra/testbench": "^10.0|^11.0"
     },
     "autoload": {
         "psr-4": {
@@ -42,7 +46,7 @@
         }
     },
     "scripts": {
-        "test": "phpunit --testsuite=Unit",
+        "test": "phpunit --testsuite=Unit,Laravel",
         "test:mysql": "phpunit --testsuite=MySQL --fail-on-skipped",
         "lint": "pint --test",
         "format": "pint",
@@ -50,7 +54,8 @@
             "@composer validate --strict",
             "@lint",
             "@test"
-        ]
+        ],
+        "test:laravel-mysql": "phpunit --testsuite=LaravelMySQL --fail-on-skipped"
     },
     "config": {
         "sort-packages": true
@@ -59,5 +64,15 @@
     "prefer-stable": true,
     "suggest": {
         "ext-pdo_mysql": "Required to analyze MySQL cascade constraints."
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "CascadePreview\\CascadePreviewServiceProvider"
+            ],
+            "aliases": {
+                "CascadePreview": "CascadePreview\\Facades\\CascadePreview"
+            }
+        }
     }
 }
