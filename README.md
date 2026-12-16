@@ -5,6 +5,7 @@
 [![Downloads](https://img.shields.io/packagist/dt/serkansyalcin/laravel-cascade-preview)](https://packagist.org/packages/serkansyalcin/laravel-cascade-preview)
 [![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php&logoColor=white)](composer.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Sponsor](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-EA4AAA?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/serkansyalcin)
 
 See what a delete will affect before you confirm it.
 
@@ -247,6 +248,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for server credentials and compatible dep
 ## Contributing
 
 Issues and pull requests are welcome. See the [contribution guidelines](CONTRIBUTING.md), [roadmap](docs/ROADMAP.md), [release process](docs/RELEASING.md), and [changelog](CHANGELOG.md).
+
+## Support this project
+
+If Laravel Cascade Preview helps you build safer applications, consider [sponsoring its development](https://github.com/sponsors/serkansyalcin). Your support helps maintain the package, improve its tests, and keep it compatible with new Laravel and Filament releases. Every contribution is appreciated, and the package remains open source under the MIT license.
 
 ## License
 
