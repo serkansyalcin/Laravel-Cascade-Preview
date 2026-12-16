@@ -36,7 +36,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: dom, mbstring, xml, xmlwriter
+          extensions: dom, mbstring, pdo_sqlite, xml, xmlwriter
           coverage: none
           tools: composer:v2
       - name: Validate package metadata
@@ -58,3 +58,40 @@ jobs:
           tools: composer:v2
       - run: composer update --prefer-dist --no-interaction --no-progress
       - run: composer lint
+
+  mysql:
+    name: MySQL ${{ matrix.mysql }} / PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mysql: ['8.0', '8.4']
+        php: ['8.2', '8.5']
+    services:
+      mysql:
+        image: mysql:${{ matrix.mysql }}
+        env:
+          MYSQL_ROOT_PASSWORD: cascade-preview-tests
+          MYSQL_ROOT_HOST: '%'
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pcascade-preview-tests"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: dom, mbstring, pdo_mysql, xml, xmlwriter
+          coverage: none
+          tools: composer:v2
+      - run: composer update --prefer-dist --no-interaction --no-progress
+      - name: Run MySQL integration tests
+        run: composer test:mysql
+        env:
+          CASCADE_PREVIEW_MYSQL_DSN: mysql:host=127.0.0.1;port=${{ job.services.mysql.ports['3306'] }};charset=utf8mb4
+          CASCADE_PREVIEW_MYSQL_USER: root
+          CASCADE_PREVIEW_MYSQL_PASSWORD: cascade-preview-tests

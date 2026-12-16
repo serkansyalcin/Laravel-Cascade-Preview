@@ -3,7 +3,15 @@
     "description": "Preview the database rows affected by MySQL ON DELETE CASCADE constraints before deleting a Laravel model.",
     "type": "library",
     "license": "MIT",
-    "keywords": ["laravel", "laravel-package", "mysql", "foreign-key", "cascade", "delete-preview", "filament"],
+    "keywords": [
+        "laravel",
+        "laravel-package",
+        "mysql",
+        "foreign-key",
+        "cascade",
+        "delete-preview",
+        "filament"
+    ],
     "homepage": "https://github.com/serkansyalcin/Laravel-Cascade-Preview",
     "authors": [
         {
@@ -16,7 +24,8 @@
         "source": "https://github.com/serkansyalcin/Laravel-Cascade-Preview"
     },
     "require": {
-        "php": "^8.2"
+        "php": "^8.2",
+        "ext-pdo": "*"
     },
     "require-dev": {
         "laravel/pint": "^1.0",
@@ -33,7 +42,8 @@
         }
     },
     "scripts": {
-        "test": "phpunit",
+        "test": "phpunit --testsuite=Unit",
+        "test:mysql": "phpunit --testsuite=MySQL --fail-on-skipped",
         "lint": "pint --test",
         "format": "pint",
         "check": [
@@ -46,5 +56,8 @@
         "sort-packages": true
     },
     "minimum-stability": "stable",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "suggest": {
+        "ext-pdo_mysql": "Required to analyze MySQL cascade constraints."
+    }
 }
