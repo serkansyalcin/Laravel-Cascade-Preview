@@ -1,0 +1,60 @@
+name: Tests
+
+on:
+  push:
+    branches: [master, 'feat/**', 'fix/**', 'docs/**', 'chore/**', 'release/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: PHP ${{ matrix.php }} / ${{ matrix.dependencies }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - php: '8.2'
+            dependencies: prefer-lowest
+          - php: '8.2'
+            dependencies: prefer-stable
+          - php: '8.3'
+            dependencies: prefer-stable
+          - php: '8.4'
+            dependencies: prefer-stable
+          - php: '8.5'
+            dependencies: prefer-stable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: dom, mbstring, xml, xmlwriter
+          coverage: none
+          tools: composer:v2
+      - name: Validate package metadata
+        run: composer validate --strict
+      - name: Install dependencies
+        run: composer update --${{ matrix.dependencies }} --prefer-dist --no-interaction --no-progress
+      - name: Run tests
+        run: composer test
+
+  style:
+    name: Code style
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+          tools: composer:v2
+      - run: composer update --prefer-dist --no-interaction --no-progress
+      - run: composer lint
