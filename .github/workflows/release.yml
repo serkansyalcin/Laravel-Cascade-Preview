@@ -1,0 +1,27 @@
+name: Release
+
+on:
+  push:
+    tags: ['v0.1.0']
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Require a reviewed master commit with successful CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/master
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/tests.yml/runs?head_sha=$GITHUB_SHA&per_page=100" --jq '.workflow_runs | any(.head_branch == "master" and .conclusion == "success")' | grep -qx true
+      - name: Publish initial prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create v0.1.0 --verify-tag --prerelease --title 'Laravel Cascade Preview v0.1.0' --notes-file docs/releases/v0.1.0.md

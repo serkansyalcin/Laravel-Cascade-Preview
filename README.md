@@ -8,7 +8,7 @@ See what a delete will affect before you confirm it.
 
 Laravel Cascade Preview counts the rows that MySQL can delete through `ON DELETE CASCADE` foreign keys. It follows nested constraints, counts each affected row once, and returns a per-table report without deleting anything.
 
-> **Development status:** The MySQL analyzer and Laravel integration are implemented. Optional Filament 5 delete confirmation actions are available. No Composer release has been published yet. See the [roadmap](docs/ROADMAP.md).
+> **Release candidate — v0.1.0:** The MySQL analyzer and Laravel integration are implemented. Optional Filament 5 delete confirmation actions are available. No Composer release has been published yet. See the [roadmap](docs/ROADMAP.md).
 
 ## Usage
 
