@@ -28,7 +28,8 @@
         "ext-pdo": "*",
         "illuminate/contracts": "^12.0|^13.0",
         "illuminate/database": "^12.0|^13.0",
-        "illuminate/support": "^12.0|^13.0"
+        "illuminate/support": "^12.0|^13.0",
+        "illuminate/console": "^12.0|^13.0"
     },
     "require-dev": {
         "filament/actions": "^5.0",

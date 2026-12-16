@@ -69,7 +69,7 @@ Related rows                909
 Total affected rows         910
 ```
 
-This is a display example. The package returns data for your UI; it does not run a delete or provide a console command. It follows database foreign keys, so you do not need to declare Eloquent relationship methods for the preview.
+This is a display example. The package returns data for your UI; it does not run a delete. The development branch also provides the Artisan command documented below. It follows database foreign keys, so you do not need to declare Eloquent relationship methods for the preview.
 
 ### Without changing your models
 
@@ -126,6 +126,23 @@ composer require serkansyalcin/laravel-cascade-preview
 ```
 
 The service provider and facade alias are auto-discovered in a consuming Laravel application. If your application disables package discovery, register `CascadePreview\CascadePreviewServiceProvider` manually. There are no migrations to run.
+
+## Artisan command (unreleased)
+
+Available on the development branch; not included in `v0.1.0`:
+
+```bash
+php artisan cascade:preview 'App\Models\User' 15
+php artisan cascade:preview 'App\Models\User' 15 --format=json
+php artisan cascade:preview 'App\Models\User' 15 --connection=tenant
+php artisan cascade:preview 'App\Models\User' 15 --force
+```
+
+The command previews one persisted record using its fully qualified Eloquent model class. It uses the write connection, respects global scopes when looking up the root, and applies the package configuration limits. String keys retain leading zeroes. `--force` previews physical deletion and includes soft-deleted roots; it never executes a delete. Normal soft-delete previews require this explicit flag.
+
+Text output lists affected tables and both totals. JSON success output is the report object; failures return `{"error":{"type":"...","message":"..."}}` without a partial report. Exit codes are **0** for a complete preview, **1** for a failed preview, and **2** for invalid command usage. Unsupported `--format` values produce a usage error. Counts do not establish that deletion will succeed.
+
+Model lookup follows normal Eloquent retrieval behavior, including retrieval events. The command never calls delete/save or dispatches deletion events. Your application's console access and tenant context remain your responsibility. Binary keys that are not valid UTF-8 cannot be exported directly as JSON.
 
 ## Configuration
 
