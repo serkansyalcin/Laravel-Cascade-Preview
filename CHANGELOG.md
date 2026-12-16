@@ -4,6 +4,14 @@ All notable changes to this project will be documented here. Releases follow [Se
 
 ## [Unreleased]
 
+### Added
+
+- Real Filament panel screenshots and a concise explanation of the confirmation flow.
+
+### Fixed
+
+- Make the preview table readable with Filament's default assets, without requiring a custom Tailwind build to include package view utility classes.
+
 ### Documentation
 
 - Update installation instructions and package badges after Packagist publication.

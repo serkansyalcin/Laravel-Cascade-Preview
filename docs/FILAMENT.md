@@ -21,3 +21,15 @@ A normal soft delete does not cascade. Use Filament's built-in `DeleteAction` fo
 Counts can change between rendering and deletion. The execution check validates that a complete preview is still possible; it does not require unchanged counts or guarantee deletion will succeed. Custom `using()` callbacks and model observers can perform work outside the database cascade report. Do not override the package's `callBefore()` guard or disable confirmation. Replacing modal content hides the report but does not remove the guard.
 
 The package adds a Blade view through the existing service provider. It installs no panel plugin, frontend assets, or migrations. The initial UI copy is English.
+
+## Preview in a real panel
+
+![Customer list in a Filament 5 panel](images/filament-customers.png)
+
+Select the package's delete action on a record to open the confirmation:
+
+![Cascade preview confirmation](images/filament-cascade-preview.png)
+
+This example uses actual MySQL foreign keys: a customer has 142 orders, 583 nested order items, 142 invoices, 38 comments, and four addresses. That is **909 related rows** and **910 total affected rows**, including the selected customer.
+
+Opening or canceling the modal does not delete anything. Confirming runs Filament's existing delete callback after a fresh completeness check. The screenshots were captured from a local test panel; no demo application or extra dependencies are included in the package.

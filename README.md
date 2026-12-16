@@ -12,6 +12,14 @@ Laravel Cascade Preview counts the rows that MySQL can delete through `ON DELETE
 
 > **Available on Packagist:** [v0.1.0](https://packagist.org/packages/serkansyalcin/laravel-cascade-preview) includes MySQL analysis, Laravel integration, and optional Filament 5 actions. This initial 0.x release is offered for evaluation; review the documented scope and limitations before adoption.
 
+## Filament preview
+
+The confirmation below was captured from a real Filament 5 panel backed by MySQL. Deleting the selected customer affects **909 related rows**, or **910 rows including the customer**, across six tables.
+
+![Filament confirmation showing the real cascade report for Alex Morgan](docs/images/filament-cascade-preview.png)
+
+Use the [Filament delete actions](docs/FILAMENT.md) to add this confirmation to your own panel. Cancel leaves the record intact; confirming delegates deletion to Filament's existing action.
+
 ## Usage
 
 Add the opt-in trait to a model:
