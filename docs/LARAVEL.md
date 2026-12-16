@@ -1,6 +1,6 @@
 # Laravel integration
 
-The package supports Laravel 12 with PHP 8.2+ and Laravel 13 with PHP 8.3+. Filament is optional and its integration is a separate increment.
+The package supports Laravel 12 with PHP 8.2+ and Laravel 13 with PHP 8.3+. Filament 5 integration is optional; see [the Filament guide](FILAMENT.md).
 
 ## Registration and APIs
 

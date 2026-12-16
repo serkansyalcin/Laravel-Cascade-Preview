@@ -31,9 +31,10 @@
         "illuminate/support": "^12.0|^13.0"
     },
     "require-dev": {
+        "filament/actions": "^5.0",
         "laravel/pint": "^1.0",
-        "phpunit/phpunit": "^11.5",
-        "orchestra/testbench": "^10.0|^11.0"
+        "orchestra/testbench": "^10.0|^11.0",
+        "phpunit/phpunit": "^11.5"
     },
     "autoload": {
         "psr-4": {
@@ -63,7 +64,8 @@
     "minimum-stability": "stable",
     "prefer-stable": true,
     "suggest": {
-        "ext-pdo_mysql": "Required to analyze MySQL cascade constraints."
+        "ext-pdo_mysql": "Required to analyze MySQL cascade constraints.",
+        "filament/actions": "^5.0 enables optional cascade preview delete actions."
     },
     "extra": {
         "laravel": {

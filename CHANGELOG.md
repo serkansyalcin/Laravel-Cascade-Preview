@@ -6,6 +6,8 @@ All notable changes to this project will be documented here. Releases follow [Se
 
 ### Added
 
+- Optional Filament 5 delete/force-delete actions with escaped per-table previews, authorization checks, and execution guards for incomplete previews.
+
 - Laravel 12/13 integration with an auto-discovered provider, publishable/cacheable configuration, container service, facade, and opt-in `PreviewsCascadeDeletes` model trait.
 - Explicit `previewForceDelete()` support and rejection of normal soft-delete previews.
 - Model connection/write-PDO selection, connection table prefixes, original persisted keys, and validation against database primary key metadata.
@@ -20,4 +22,4 @@ All notable changes to this project will be documented here. Releases follow [Se
 - PHPUnit tests, Laravel Pint formatting, and a PHP 8.2–8.5 GitHub Actions matrix.
 - Contribution guidelines, issue templates, and an incremental release roadmap.
 
-No version has been released yet. Optional Filament support is planned in the next focused pull request.
+No version has been released yet. Release preparation remains the next focused pull request.
