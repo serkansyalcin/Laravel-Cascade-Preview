@@ -4,9 +4,13 @@ All notable changes to this project will be documented here. Releases follow [Se
 
 ## [Unreleased]
 
+### Documentation
+
+- Update installation instructions and package badges after Packagist publication.
+
 ## [0.1.0] - 2026-12-16
 
-Initial release candidate; publication follows the reviewed release-preparation PR.
+Initial public release, available on Packagist and as a GitHub prerelease.
 
 ### Added
 

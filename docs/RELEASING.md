@@ -1,6 +1,8 @@
 # Release process
 
-No release has been published. The first intended release is `v0.1.0`, after the analyzer and integrations have passed their release criteria.
+[v0.1.0](https://github.com/serkansyalcin/laravel-cascade-preview/releases/tag/v0.1.0) is published as a GitHub prerelease and available on [Packagist](https://packagist.org/packages/serkansyalcin/laravel-cascade-preview). The process below records the initial publication procedure.
+
+Before a later release, update the tag trigger, release title, and notes path in `.github/workflows/release.yml` for that version. The current workflow handles `v0.1.0` only.
 
 ## Before tagging
 
@@ -58,4 +60,4 @@ Follow Semantic Versioning. During `0.x`, document any incompatible change promi
 
 Submit `https://github.com/serkansyalcin/Laravel-Cascade-Preview` to Packagist as `serkansyalcin/laravel-cascade-preview` using the maintainer's account. Configure GitHub synchronization through the maintainer's Packagist integration, then verify the new tag appears and installation succeeds in a clean application. A GitHub release alone does not establish Packagist publication.
 
-Only add Packagist version/download badges and a package homepage link once the listing exists. Add screenshots of real Filament output after that integration is implemented.
+The Packagist listing is live and the README includes version/download badges. Configure repository metadata using the description and topics above; set the repository website to the Packagist listing. Add screenshots only from a real running Filament example.

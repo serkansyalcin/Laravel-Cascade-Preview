@@ -1,6 +1,8 @@
 # Laravel Cascade Preview
 
 [![Tests](https://github.com/serkansyalcin/Laravel-Cascade-Preview/actions/workflows/tests.yml/badge.svg)](https://github.com/serkansyalcin/Laravel-Cascade-Preview/actions/workflows/tests.yml)
+[![Packagist Version](https://img.shields.io/packagist/v/serkansyalcin/laravel-cascade-preview)](https://packagist.org/packages/serkansyalcin/laravel-cascade-preview)
+[![Downloads](https://img.shields.io/packagist/dt/serkansyalcin/laravel-cascade-preview)](https://packagist.org/packages/serkansyalcin/laravel-cascade-preview)
 [![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php&logoColor=white)](composer.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
@@ -8,7 +10,7 @@ See what a delete will affect before you confirm it.
 
 Laravel Cascade Preview counts the rows that MySQL can delete through `ON DELETE CASCADE` foreign keys. It follows nested constraints, counts each affected row once, and returns a per-table report without deleting anything.
 
-> **Release candidate — v0.1.0:** The MySQL analyzer and Laravel integration are implemented. Optional Filament 5 delete confirmation actions are available. No Composer release has been published yet. See the [roadmap](docs/ROADMAP.md).
+> **Available on Packagist:** [v0.1.0](https://packagist.org/packages/serkansyalcin/laravel-cascade-preview) includes MySQL analysis, Laravel integration, and optional Filament 5 actions. This initial 0.x release is offered for evaluation; review the documented scope and limitations before adoption.
 
 ## Usage
 
@@ -108,7 +110,7 @@ composer install
 composer check
 ```
 
-After the first release is published on Packagist, application installation will use:
+Install the package in your Laravel application:
 
 ```bash
 composer require serkansyalcin/laravel-cascade-preview
