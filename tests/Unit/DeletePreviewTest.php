@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CascadePreview\Tests\Unit;
 
+use CascadePreview\Reports\DeleteBlocker;
 use CascadePreview\Reports\DeletePreview;
 use CascadePreview\Reports\TableImpact;
 use InvalidArgumentException;
@@ -12,6 +13,23 @@ use PHPUnit\Framework\TestCase;
 
 final class DeletePreviewTest extends TestCase
 {
+    public function test_blocker_details_serialize_without_changing_cascade_totals(): void
+    {
+        $blocker = new DeleteBlocker('holds_fk', 'holds', 'users', 'RESTRICT', 4);
+        $report = new DeletePreview('mysql', 'users', 15, [new TableImpact('users', 1)], [$blocker]);
+        self::assertTrue($report->hasBlockers());
+        self::assertSame(1, $report->totalAffectedRows());
+        self::assertSame(0, $report->totalRelatedRows());
+        $data = json_decode(json_encode($report, JSON_THROW_ON_ERROR), true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame(['constraint' => 'holds_fk', 'table' => 'holds', 'referenced_table' => 'users', 'rule' => 'RESTRICT', 'rows' => 4], $data['blockers'][0]);
+    }
+
+    public function test_invalid_blocker_lists_are_rejected(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        new DeletePreview('mysql', 'users', 15, [new TableImpact('users', 1)], [new \stdClass]);
+    }
+
     public function test_it_distinguishes_related_rows_from_the_total_including_the_root(): void
     {
         $preview = new DeletePreview('mysql', 'users', 15, [
@@ -64,6 +82,8 @@ final class DeletePreviewTest extends TestCase
             ],
             'total_affected_rows' => 3,
             'total_related_rows' => 2,
+            'has_blockers' => false,
+            'blockers' => [],
         ];
 
         self::assertSame($expected, $preview->toArray());

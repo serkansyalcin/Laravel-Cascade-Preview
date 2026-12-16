@@ -4,21 +4,22 @@ All notable changes to this project will be documented here. Releases follow [Se
 
 ## [Unreleased]
 
-### Added
-
-- `cascade:preview` Artisan command with text/JSON reports, connection override, explicit physical-delete previews, and nonzero failure exit codes.
+## [0.2.0] - 2026-12-16
 
 ### Added
 
-- Real Filament panel screenshots and a concise explanation of the confirmation flow.
+- `cascade:preview` Artisan command with text/JSON output, connection override, and physical-delete previews.
+- RESTRICT/NO ACTION reference detection on roots and cascade descendants, with constraint details and per-constraint counts.
+- Blocker display and deletion guards in Filament; Artisan exit code 3 for detected references.
+- Real Filament screenshots and version-aware release publishing.
 
 ### Fixed
 
-- Make the preview table readable with Filament's default assets, without requiring a custom Tailwind build to include package view utility classes.
+- Preview table spacing and alignment with Filament's default assets.
 
 ### Documentation
 
-- Update installation instructions and package badges after Packagist publication.
+- Simplify installation and usage instructions, and add Packagist badges.
 
 ## [0.1.0] - 2026-12-16
 

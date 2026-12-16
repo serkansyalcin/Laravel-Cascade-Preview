@@ -53,11 +53,11 @@ final readonly class SchemaInspector
         $constraints = [];
 
         foreach ($this->connection->select(
-            'SELECT k.CONSTRAINT_SCHEMA, k.CONSTRAINT_NAME, k.TABLE_NAME, k.COLUMN_NAME, k.REFERENCED_COLUMN_NAME
+            'SELECT k.CONSTRAINT_SCHEMA, k.CONSTRAINT_NAME, k.TABLE_NAME, k.COLUMN_NAME, k.REFERENCED_COLUMN_NAME, r.DELETE_RULE
              FROM information_schema.KEY_COLUMN_USAGE k
              JOIN information_schema.REFERENTIAL_CONSTRAINTS r
                ON r.CONSTRAINT_SCHEMA = k.CONSTRAINT_SCHEMA AND r.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND r.TABLE_NAME = k.TABLE_NAME
-             WHERE k.REFERENCED_TABLE_SCHEMA = ? AND k.REFERENCED_TABLE_NAME = ? AND r.DELETE_RULE = \'CASCADE\'
+             WHERE k.REFERENCED_TABLE_SCHEMA = ? AND k.REFERENCED_TABLE_NAME = ? AND r.DELETE_RULE IN (\'CASCADE\', \'RESTRICT\', \'NO ACTION\')
              ORDER BY k.CONSTRAINT_SCHEMA, k.TABLE_NAME, k.CONSTRAINT_NAME, k.ORDINAL_POSITION',
             [$this->connection->schema, $table],
         ) as $column) {
@@ -69,21 +69,27 @@ final readonly class SchemaInspector
         }
 
         $children = [];
+        $blockers = [];
 
         foreach ($constraints as $columns) {
             if (count($columns) !== 1) {
                 throw new UnsupportedSchema("Composite cascade constraint [{$columns[0][1]}] is not supported.");
             }
 
-            [, $name, $childTable, $childColumn, $parentColumn] = $columns[0];
+            [, $name, $childTable, $childColumn, $parentColumn, $rule] = $columns[0];
 
             if (! in_array($parentColumn, $uniqueColumns, true)) {
                 throw new UnsupportedSchema("Cascade constraint [{$name}] must reference a single-column unique key.");
             }
 
-            $children[] = new ForeignKey($name, $childTable, $childColumn, $parentColumn);
+            $edge = new ForeignKey($name, $childTable, $childColumn, $parentColumn, $rule);
+            if ($rule === 'CASCADE') {
+                $children[] = $edge;
+            } else {
+                $blockers[] = $edge;
+            }
         }
 
-        return new TableDefinition($table, $primary[0][0], $children);
+        return new TableDefinition($table, $primary[0][0], $children, $blockers);
     }
 }

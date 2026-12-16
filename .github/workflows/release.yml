@@ -2,7 +2,7 @@ name: Release
 
 on:
   push:
-    tags: ['v0.1.0']
+    tags: ['v*']
 
 permissions:
   contents: write
@@ -19,9 +19,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           git merge-base --is-ancestor "$GITHUB_SHA" origin/master
           gh api "repos/$GITHUB_REPOSITORY/actions/workflows/tests.yml/runs?head_sha=$GITHUB_SHA&per_page=100" --jq '.workflow_runs | any(.head_branch == "master" and .conclusion == "success")' | grep -qx true
-      - name: Publish initial prerelease
+      - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create v0.1.0 --verify-tag --prerelease --title 'Laravel Cascade Preview v0.1.0' --notes-file docs/releases/v0.1.0.md
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "Laravel Cascade Preview $GITHUB_REF_NAME" --notes-file "docs/releases/$GITHUB_REF_NAME.md"
