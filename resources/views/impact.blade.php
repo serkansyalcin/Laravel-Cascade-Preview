@@ -1,15 +1,15 @@
 @if ($preview)
-    <div>
-        <p>Deleting this record can affect {{ number_format($preview->totalRelatedRows()) }} related rows.</p>
-        <table class="w-full text-sm">
-            <caption class="sr-only">Potential cascade deletions by table</caption>
-            <thead><tr><th scope="col" class="text-start">Table</th><th scope="col" class="text-end">Affected rows</th></tr></thead>
+    <div style="display: grid; gap: 1rem;">
+        <p>Deleting this record can affect <strong>{{ number_format($preview->totalRelatedRows()) }} related rows</strong>.</p>
+        <table style="width: 100%; border-collapse: collapse; font-size: .875rem;">
+            <caption style="text-align: start; padding-bottom: .75rem; font-weight: 600;">Potential cascade deletions by table</caption>
+            <thead><tr><th scope="col" style="text-align: start; padding: .5rem 0;">Table</th><th scope="col" style="text-align: end; padding: .5rem 0;">Affected rows</th></tr></thead>
             <tbody>
                 @foreach ($preview->tables as $impact)
-                    <tr><td>{{ $impact->table }}</td><td class="text-end">{{ number_format($impact->rows) }}</td></tr>
+                    <tr style="border-top: 1px solid rgb(128 128 128 / .2);"><td style="padding: .5rem 0;">{{ $impact->table }}</td><td style="text-align: end; padding: .5rem 0; font-variant-numeric: tabular-nums;">{{ number_format($impact->rows) }}</td></tr>
                 @endforeach
             </tbody>
-            <tfoot><tr><th scope="row" class="text-start">Total including this record</th><td class="text-end">{{ number_format($preview->totalAffectedRows()) }}</td></tr></tfoot>
+            <tfoot><tr style="border-top: 1px solid rgb(128 128 128 / .4);"><th scope="row" style="text-align: start; padding-top: .75rem;">Total including this record</th><td style="text-align: end; padding-top: .75rem; font-weight: 600;">{{ number_format($preview->totalAffectedRows()) }}</td></tr></tfoot>
         </table>
         <p>Counts may change before deletion. Other constraints can still prevent deletion.</p>
     </div>
