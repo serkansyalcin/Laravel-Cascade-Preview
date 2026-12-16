@@ -28,7 +28,7 @@ final readonly class MySqlCascadeAnalyzer
         }
     }
 
-    public function preview(string $table, int|string $key): DeletePreview
+    public function preview(string $table, int|string $key, ?string $keyColumn = null): DeletePreview
     {
         if (trim($table) === '' || str_contains($table, "\0")) {
             throw new InvalidArgumentException('The table name must not be empty or contain null bytes.');
@@ -36,6 +36,11 @@ final readonly class MySqlCascadeAnalyzer
 
         $connection = new ReadConnection($this->pdo, $this->limits);
         $definitions = $this->definitions($connection, $table);
+
+        if ($keyColumn !== null && $keyColumn !== $definitions[$table]->primaryKey) {
+            throw new UnsupportedSchema('The model key column must match the database table primary key.');
+        }
+
         $primary = ReadConnection::quote($definitions[$table]->primaryKey);
         $root = $connection->select("SELECT {$primary} FROM {$connection->table($table)} WHERE {$primary} = ? LIMIT 1", [$key]);
 

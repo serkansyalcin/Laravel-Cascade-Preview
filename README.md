@@ -8,22 +8,31 @@ See what a delete will affect before you confirm it.
 
 Laravel Cascade Preview counts the rows that MySQL can delete through `ON DELETE CASCADE` foreign keys. It follows nested constraints, counts each affected row once, and returns a per-table report without deleting anything.
 
-> **Development status:** The MySQL analyzer and immutable reports are available on the development branch. The Eloquent `previewDelete()` trait and optional Filament confirmation dialog are planned in separate PRs. No Composer release has been published yet. See the [roadmap](docs/ROADMAP.md).
+> **Development status:** The MySQL analyzer and Laravel integration are implemented. The optional Filament confirmation dialog is the next increment. No Composer release has been published yet. See the [roadmap](docs/ROADMAP.md).
 
-## Preview a cascade
+## Usage
 
-Use an existing MySQL PDO connection. In a Laravel application:
+Add the opt-in trait to a model:
 
 ```php
-use CascadePreview\MySqlCascadeAnalyzer;
-use Illuminate\Support\Facades\DB;
+namespace App\Models;
 
-$analyzer = new MySqlCascadeAnalyzer(
-    pdo: DB::connection('mysql')->getPdo(),
-    connectionName: 'mysql',
-);
+use CascadePreview\Concerns\PreviewsCascadeDeletes;
+use Illuminate\Database\Eloquent\Model;
 
-$preview = $analyzer->preview('users', 15);
+class User extends Model
+{
+    use PreviewsCascadeDeletes;
+}
+```
+
+Preview a persisted record before your application deletes it:
+
+```php
+use App\Models\User;
+
+$user = User::findOrFail(15);
+$preview = $user->previewDelete();
 
 $preview->totalAffectedRows(); // Includes the selected user
 $preview->totalRelatedRows();  // Excludes the selected user
@@ -31,8 +40,6 @@ $preview->rowsFor('orders');   // Distinct affected orders
 $preview->toArray();
 json_encode($preview, JSON_THROW_ON_ERROR);
 ```
-
-The analyzer discovers the table's primary key. Pass its exact physical name, including any prefix, for example `app_users`. A missing record throws `RecordNotFound`; unsupported schemas and analysis limits throw explicit exceptions.
 
 For a database with the corresponding cascade constraints and rows, a report could be presented as:
 
@@ -51,16 +58,46 @@ Related rows                909
 Total affected rows         910
 ```
 
-This is a display example, not a built-in console command. The analyzer returns data for your application to present.
+This is a display example. The package returns data for your UI; it does not run a delete or provide a console command. It follows database foreign keys, so you do not need to declare Eloquent relationship methods for the preview.
+
+### Without changing your models
+
+Use the facade with any Eloquent model:
+
+```php
+use CascadePreview\Facades\CascadePreview;
+
+$preview = CascadePreview::previewDelete($user);
+```
+
+Or resolve the service through Laravel's container:
+
+```php
+use CascadePreview\CascadePreview;
+
+$preview = app(CascadePreview::class)->previewDelete($user);
+```
+
+### Soft deletes
+
+Soft deletion updates a timestamp and does not invoke MySQL cascades. `previewDelete()` therefore throws `SoftDeleteNotSupported` for a model using `SoftDeletes`. To inspect a physical deletion explicitly:
+
+```php
+$preview = $user->previewForceDelete();
+
+// Your application decides whether and when to call $user->forceDelete().
+```
+
+The facade and service also expose `previewForceDelete($model)`. Already soft-deleted records can be previewed when loaded with `withTrashed()`. The preview does not change the model, its timestamps, or the database.
 
 ## Requirements and installation
 
-- PHP 8.2+ with PDO and `pdo_mysql` for database analysis.
-- MySQL 8.0 or 8.4 with InnoDB tables and foreign key checks enabled.
-- A single integer or string primary key on every table reachable through a cascade.
-- Single-column cascade foreign keys referencing a single-column unique key.
+| Laravel | Minimum PHP | Testbench (development) |
+| --- | --- | --- |
+| 12 | 8.2 | 10 |
+| 13 | 8.3 | 11 |
 
-The core analyzer has no Laravel or Filament dependency. Laravel 12/13 are targets for the upcoming framework integration; the model trait and service provider are not included yet.
+Database analysis requires PDO, `pdo_mysql`, and MySQL 8.0 or 8.4 with InnoDB tables and foreign key checks enabled. Reachable tables must have a single integer or string primary key. Cascade constraints must use one column referencing a single-column unique key. Filament is not required.
 
 For development:
 
@@ -77,63 +114,75 @@ After the first release is published on Packagist, application installation will
 composer require serkansyalcin/laravel-cascade-preview
 ```
 
-## Analysis limits and errors
+The service provider and facade alias are auto-discovered in a consuming Laravel application. If your application disables package discovery, register `CascadePreview\CascadePreviewServiceProvider` manually. There are no migrations to run.
+
+## Configuration
+
+Optionally publish the configuration:
+
+```bash
+php artisan vendor:publish --tag=cascade-preview-config
+```
+
+`config/cascade-preview.php` contains:
 
 ```php
-use CascadePreview\Analysis\AnalysisLimits;
-use CascadePreview\Exceptions\PreviewException;
-use CascadePreview\MySqlCascadeAnalyzer;
+return [
+    'max_rows' => 10000,
+    'max_queries' => 1000,
+    'max_depth' => 15,
+    'batch_size' => 500,
+];
+```
 
-$analyzer = new MySqlCascadeAnalyzer(
-    pdo: $pdo,
-    limits: new AnalysisLimits(
-        maxRows: 10000,
-        maxQueries: 1000,
-        maxDepth: 15,
-        batchSize: 500,
-    ),
-);
+Limits apply to each preview separately. The root counts toward `max_rows`; metadata reads count toward `max_queries`. Depth is checked against the reachable schema, including branches with no matching rows. An unsupported schema or exceeded limit raises an exception instead of returning a partial report.
+
+Options must be integers. Cast environment values when using them in your published config, for example `(int) env('CASCADE_PREVIEW_MAX_ROWS', 10000)`. The configuration supports `php artisan config:cache`.
+
+```php
+use CascadePreview\Exceptions\PreviewException;
 
 try {
-    $preview = $analyzer->preview('users', 15);
+    $preview = $user->previewDelete();
 } catch (PreviewException $exception) {
     // Show that a complete preview is unavailable.
 }
 ```
 
-Limits apply to each preview separately. The root counts toward `maxRows`; metadata reads count toward `maxQueries`. Depth is checked against the reachable schema, including branches with no matching rows. Limits and unsupported schemas never return partial counts as a complete report.
+See [Laravel behavior](docs/LARAVEL.md) and [MySQL behavior](docs/MYSQL.md) for connections, model keys, limits, and exception types.
 
-See [MySQL behavior and limitations](docs/MYSQL.md) for the algorithm, exception types, permissions, consistency, and supported key types.
+## Direct PDO analysis
 
-## Scope
-
-- Follows database foreign keys, including nested `ON DELETE CASCADE` relationships.
-- Counts each distinct affected row once across overlapping paths.
-- Uses MySQL comparisons, preserving foreign key collation behavior.
-- Issues only `SELECT` queries. Does not change PDO settings, start or finish transactions, fire Eloquent events, or cache counts between previews.
-- Rejects cyclic/self-referencing cascades, composite keys, cross-schema cascades visible to the connection, and non-unique referenced keys.
-
-The report describes potential cascade deletions; it does not prove that a delete will succeed. `RESTRICT` or `NO ACTION` constraints can still block deletion. `SET NULL` updates, observers, triggers, jobs, and external side effects are outside the count. Soft-deleted child rows are included when the database would physically delete them. Soft deletion of the root itself does not trigger a database cascade.
-
-The connection must be able to read the relevant tables and see their foreign key metadata. MySQL can hide constraints involving tables the account cannot access. Concurrent changes can affect a preview during analysis and before deletion. See the [consistency and permissions requirements](docs/MYSQL.md#consistency-and-permissions).
-
-## Planned Laravel and Filament integration
-
-The following model API is planned and **not available yet**:
+The lower-level analyzer remains available when you already have a PDO connection:
 
 ```php
-use CascadePreview\Concerns\PreviewsCascadeDeletes;
-use Illuminate\Database\Eloquent\Model;
+use CascadePreview\Analysis\AnalysisLimits;
+use CascadePreview\MySqlCascadeAnalyzer;
+use Illuminate\Support\Facades\DB;
 
-class User extends Model
-{
-    use PreviewsCascadeDeletes;
-}
+$analyzer = new MySqlCascadeAnalyzer(
+    pdo: DB::connection('mysql')->getPdo(),
+    connectionName: 'mysql',
+    limits: new AnalysisLimits(maxRows: 5000),
+);
 
-$preview = User::findOrFail(15)->previewDelete();
+$preview = $analyzer->preview('app_users', 15);
 ```
 
-The optional Filament integration will show the report before the application's delete action. Supported Filament versions will be documented alongside its integration tests.
+Pass exact physical table names, including any prefix. The direct analyzer uses the supplied `AnalysisLimits`; the Laravel config is consumed by the model/facade/service APIs.
+
+## Scope and limitations
+
+- Follows nested `ON DELETE CASCADE` constraints and counts each distinct affected row once across overlapping paths.
+- Uses the model's current connection and write PDO. Applies the connection prefix once and validates the model key column against the database primary key.
+- Uses the original persisted key when the model has unsaved key changes or a key accessor.
+- Includes child rows hidden by Eloquent global scopes or soft deletes when MySQL would physically cascade to them.
+- Issues only `SELECT` queries. Does not fire model events, alter model attributes, change PDO settings, manage transactions, or cache row counts between previews.
+- Rejects unsaved models, cycles/self-references, composite keys, visible cross-schema cascades, and non-unique referenced keys.
+
+Counts describe potential cascade deletions; they do not prove a delete will succeed. `RESTRICT` or `NO ACTION` constraints can block deletion. `SET NULL` updates, observers, triggers, owner timestamp touches, jobs, and external side effects are outside the count. Authorize access in your application before requesting a preview.
+
+The connection must be able to read the relevant tables and see their foreign key metadata. MySQL can hide constraints involving inaccessible tables. Concurrent changes can affect a preview during analysis and before deletion. The analyzer inherits the caller's transaction and isolation context. See the [consistency and permissions requirements](docs/MYSQL.md#consistency-and-permissions).
 
 ## Report objects
 
@@ -152,24 +201,26 @@ $preview->totalAffectedRows(); // 143
 $preview->totalRelatedRows();  // 142
 ```
 
-Each table appears once and the root table includes the selected record. Negative counts, duplicate tables, missing root entries, and integer overflow are rejected. `rowsFor()` returns zero for tables absent from the report. JSON includes the connection, root record, table counts, and both totals. Binary root keys require application encoding before JSON export; `toArray()` preserves their original bytes.
+Each table appears once and the root table includes the selected record. Negative counts, duplicate tables, missing root entries, and integer overflow are rejected. `rowsFor()` returns zero for absent tables. JSON includes the connection, root record, table counts, and both totals. Binary root keys need application encoding before JSON export; `toArray()` preserves their original bytes.
 
 ## Testing
 
 ```bash
-composer test    # Unit tests; no database required
-composer lint    # PHP formatting
-composer check   # Metadata, formatting, and unit tests
+composer test                 # Unit and Laravel tests; no MySQL server required
+composer lint                 # PHP formatting
+composer check                # Metadata, formatting, and default tests
+composer test:mysql           # Core analyzer against real MySQL
+composer test:laravel-mysql    # Eloquent APIs against real MySQL
 ```
 
-Real MySQL tests compare previews with actual cascades in isolated test schemas and verify read-only operation. Run them with Docker:
+Run both database suites in isolated Docker containers:
 
 ```bash
 docker compose -f compose.testing.yml up --build --abort-on-container-exit --exit-code-from tests
 docker compose -f compose.testing.yml down --volumes
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for MySQL 8.0 and native PHP instructions. CI includes MySQL 8.0/8.4 jobs on PHP 8.2/8.5, alongside the PHP 8.2–8.5 unit matrix.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for server credentials and compatible dependency versions. CI covers Laravel 12 on PHP 8.2–8.5 and Laravel 13 on PHP 8.3–8.5, with MySQL 8.0/8.4 integration jobs for both framework versions.
 
 ## Contributing
 

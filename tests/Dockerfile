@@ -5,4 +5,4 @@ RUN docker-php-ext-install pdo_mysql
 
 WORKDIR /app
 
-CMD ["php", "vendor/bin/phpunit", "--testsuite=MySQL", "--fail-on-skipped", "--cache-directory=/tmp/phpunit-cache"]
+CMD ["php", "vendor/bin/phpunit", "--testsuite=MySQL,LaravelMySQL", "--fail-on-skipped", "--cache-directory=/tmp/phpunit-cache"]

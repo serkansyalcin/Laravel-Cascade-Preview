@@ -13,6 +13,12 @@
         <testsuite name="MySQL">
             <directory>tests/MySql</directory>
         </testsuite>
+        <testsuite name="Laravel">
+            <directory>tests/Laravel</directory>
+        </testsuite>
+        <testsuite name="LaravelMySQL">
+            <directory>tests/LaravelMySql</directory>
+        </testsuite>
     </testsuites>
     <source>
         <include>
