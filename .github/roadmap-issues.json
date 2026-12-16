@@ -1,0 +1,50 @@
+[
+  {
+    "title": "Add MariaDB support",
+    "body": "## Problem\nMariaDB connections are currently rejected. Applications using MariaDB cannot preview cascade impact even when their schema fits the existing single-key scope.\n\n## Acceptance criteria\n- Support Laravel's MariaDB connection and PDO server detection explicitly.\n- Discover cascade and restrictive references using MariaDB metadata.\n- Preserve existing report, Artisan, and Filament APIs.\n- Add real MariaDB CI tests for nested cascades, overlapping paths, blockers, quoted identifiers, and limits.\n- Compare supported previews with actual database deletes and document tested versions.\n\nKeep MySQL behavior covered by the existing suite. Other database engines belong in separate PRs.",
+    "labels": [
+      "enhancement"
+    ],
+    "key": "database-mariadb"
+  },
+  {
+    "title": "Add a PostgreSQL cascade analyzer",
+    "body": "## Problem\nThe analyzer currently relies on MySQL metadata and SQL conventions. PostgreSQL applications need a dedicated implementation.\n\n## Acceptance criteria\n- Introduce only the driver boundary needed to select MySQL/MariaDB/PostgreSQL implementations.\n- Discover foreign keys through PostgreSQL catalogs and quote schema/table identifiers correctly.\n- Count distinct rows across nested and overlapping cascade paths.\n- Treat RESTRICT, NO ACTION, and deferrable constraints explicitly; do not assume MySQL semantics.\n- Preserve the public report shape and Laravel/Artisan entry points.\n- Add real PostgreSQL tests with actual-delete comparisons, blockers, string keys, and limits.\n\nDocument unsupported schema cases and the transaction assumptions of blocker reporting.",
+    "labels": [
+      "enhancement"
+    ],
+    "key": "database-postgresql"
+  },
+  {
+    "title": "Add SQLite cascade preview support",
+    "body": "## Problem\nSQLite connections are rejected. A dedicated analyzer would make the package usable in SQLite applications and local development.\n\n## Acceptance criteria\n- Inspect foreign keys and keys through SQLite metadata/PRAGMAs.\n- Require enabled foreign key enforcement; fail clearly when disabled.\n- Cover nested cascades, overlapping paths, RESTRICT/NO ACTION, and limits.\n- Preserve report and command behavior across supported drivers.\n- Validate against actual SQLite deletes, including deferred-constraint cases.\n- Keep MySQL/MariaDB/PostgreSQL tests independent; SQLite tests must not substitute for their engine-specific suites.\n\nDocument SQLite's supported schema scope and blocker semantics.",
+    "labels": [
+      "enhancement"
+    ],
+    "key": "database-sqlite"
+  },
+  {
+    "title": "Support composite foreign keys and composite child primary keys",
+    "body": "## Problem\nReachable composite foreign keys and composite primary keys currently stop analysis. This excludes common join-table schemas.\n\n## Acceptance criteria\n- Match complete foreign-key tuples, respecting database comparison and NULL semantics.\n- Deduplicate affected child rows using the full primary-key tuple.\n- Cover multiple cascade paths, restrictive references, mixed key types, and configured limits.\n- Add actual-delete oracle fixtures for supported schemas.\n- Preserve existing single-key report behavior.\n\nStart with MySQL. Eloquent root models still use a single configured key; keep unsupported composite root APIs explicit rather than implying native Eloquent support.",
+    "labels": [
+      "enhancement"
+    ],
+    "key": "composite-keys"
+  },
+  {
+    "title": "Support self-referencing ON DELETE CASCADE trees",
+    "body": "## Problem\nThe analyzer rejects every cyclic table graph, including ordinary parent/child trees stored in one table.\n\n## Acceptance criteria\n- Preview supported self-referencing deletion trees without counting a row twice.\n- Include descendants in the root table and follow their other cascade relationships.\n- Bound recursion and total work using explicit limits.\n- Detect unsupported data cycles and fail clearly rather than looping or silently truncating counts.\n- Compare counts and blocker reports with real MySQL deletes.\n\nDo not equate table-level cycles with successful deletion: follow actual engine restrictions and retain explicit errors for unsupported cases.",
+    "labels": [
+      "enhancement"
+    ],
+    "key": "self-referencing-cascades"
+  },
+  {
+    "title": "Report SET NULL updates separately from cascade deletions",
+    "body": "## Problem\nSET NULL can change related records during deletion, but the current report only counts cascade deletions and restrictive references.\n\n## Acceptance criteria\n- Discover SET NULL references from affected parents and count matching rows.\n- Report updates separately; do not add them to cascade deletion totals.\n- Define how a row reached by multiple delete/update paths is represented.\n- Add clear array/JSON fields and concise Artisan/Filament presentation.\n- Verify affected rows and resulting column values using real MySQL deletes.\n- Keep triggers, model observers, and application-managed side effects outside the scope.\n\nDocument behavior conservatively where operation ordering makes an exact outcome unsupported.",
+    "labels": [
+      "enhancement"
+    ],
+    "key": "set-null-impact"
+  }
+]
