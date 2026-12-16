@@ -1,0 +1,29 @@
+# Roadmap
+
+Laravel Cascade Preview is developed through small, reviewable pull requests. Only the report foundation is implemented in the first increment. Later phases may refine the unreleased API when integration tests reveal a better design.
+
+| Step | Branch | Deliverable | Completion criteria |
+| --- | --- | --- | --- |
+| 1 | `feat/01-package-foundation` | Composer package, immutable reports, tests, CI, English documentation | Metadata, style, and report tests pass; PR opened for review. |
+| 2 | `feat/02-mysql-cascade-analyzer` | MySQL foreign key discovery and a read-only cascade analyzer | Real MySQL 8.0/8.4 tests verify nested cascades, distinct counts across multiple paths, quoted identifiers, table prefixes, and non-primary referenced keys. Cycles, composite keys, and cross-schema references are either correctly supported and tested or explicitly rejected. Unsupported drivers and limits fail clearly. |
+| 3 | `feat/03-laravel-integration` | Auto-discovered provider, configuration, service API, and opt-in `previewDelete()` trait | Testbench covers Laravel 12/13, model connections, string keys, missing records, and soft-delete behavior. No preview triggers model events or changes data. Documentation uses working examples. |
+| 4 | `feat/04-filament-integration` | Optional per-record delete confirmation with table counts | The selected Filament versions are tested. Existing authorization and delete behavior are preserved. Incomplete previews never appear as complete reports. Core installation works without Filament. |
+| 5 | `release/0.1.0` | Compatibility table, final documentation, changelog, release notes, repository metadata | All release criteria pass; reviewed changes are merged before creating the `v0.1.0` tag and GitHub release. |
+
+## Counting rules
+
+- `totalAffectedRows()` includes the selected root record.
+- `totalRelatedRows()` excludes exactly that selected record.
+- Per-table counts include every distinct affected row in that table, including the selected record in the root table.
+- Rows reached through more than one cascade path are counted once.
+- If analysis cannot produce a complete result, it must fail explicitly rather than return a smaller number as a complete preview.
+
+## Decisions to validate with MySQL tests
+
+MySQL enforces its own cascade limits and restrictions. The analyzer must respect actual database semantics, not assume that walking an Eloquent relationship graph reproduces a delete. Composite foreign keys, self-references, alternate referenced keys, overlapping paths, and cross-schema references need dedicated fixtures before being claimed as supported.
+
+The engine must account for the configured connection and table prefix. Counts must reflect database rows rather than Eloquent global scopes, including soft-deleted child rows when the database would physically cascade to them. Resource limits must stop expensive analysis with an explicit error, and repeated previews must not reuse stale row counts.
+
+## Deferred
+
+PostgreSQL, SQLite, MariaDB-specific behavior, inferred Eloquent relationships, application-managed cascades, trigger analysis, and bulk deletion previews are outside the initial release. `SET NULL` impact reports and detailed deletion-blocker analysis can be considered separately after the cascade preview is reliable.

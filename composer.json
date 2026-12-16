@@ -1,0 +1,50 @@
+{
+    "name": "serkansyalcin/laravel-cascade-preview",
+    "description": "Preview the database rows affected by MySQL ON DELETE CASCADE constraints before deleting a Laravel model.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["laravel", "laravel-package", "mysql", "foreign-key", "cascade", "delete-preview", "filament"],
+    "homepage": "https://github.com/serkansyalcin/Laravel-Cascade-Preview",
+    "authors": [
+        {
+            "name": "Serkan Yalçın",
+            "homepage": "https://github.com/serkansyalcin"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/serkansyalcin/Laravel-Cascade-Preview/issues",
+        "source": "https://github.com/serkansyalcin/Laravel-Cascade-Preview"
+    },
+    "require": {
+        "php": "^8.2"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.0",
+        "phpunit/phpunit": "^11.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "CascadePreview\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "CascadePreview\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "lint": "pint --test",
+        "format": "pint",
+        "check": [
+            "@composer validate --strict",
+            "@lint",
+            "@test"
+        ]
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
