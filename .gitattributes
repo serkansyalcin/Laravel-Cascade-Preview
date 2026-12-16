@@ -9,3 +9,5 @@
 /CONTRIBUTING.md export-ignore
 /phpunit.xml.dist export-ignore
 /pint.json export-ignore
+/compose.testing.yml export-ignore
+/.dockerignore export-ignore

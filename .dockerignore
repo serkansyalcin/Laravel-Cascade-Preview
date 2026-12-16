@@ -1,0 +1,9 @@
+.git
+vendor
+.agents
+.codex
+.aws
+.env
+.env.*
+.phpunit.cache
+composer.lock

@@ -1,0 +1,32 @@
+name: cascade-preview-tests
+
+services:
+  mysql:
+    image: mysql:${MYSQL_VERSION:-8.4}
+    environment:
+      MYSQL_ROOT_PASSWORD: cascade-preview-tests
+      MYSQL_ROOT_HOST: '%'
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', '127.0.0.1', '-pcascade-preview-tests']
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+  tests:
+    build:
+      context: .
+      dockerfile: tests/Dockerfile
+      args:
+        PHP_VERSION: ${PHP_VERSION:-8.5}
+    environment:
+      CASCADE_PREVIEW_MYSQL_DSN: 'mysql:host=mysql;port=3306;charset=utf8mb4'
+      CASCADE_PREVIEW_MYSQL_USER: root
+      CASCADE_PREVIEW_MYSQL_PASSWORD: cascade-preview-tests
+    volumes:
+      - .:/app:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    depends_on:
+      mysql:
+        condition: service_healthy

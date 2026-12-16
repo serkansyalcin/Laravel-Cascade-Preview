@@ -1,6 +1,6 @@
 # Roadmap
 
-Laravel Cascade Preview is developed through small, reviewable pull requests. Only the report foundation is implemented in the first increment. Later phases may refine the unreleased API when integration tests reveal a better design.
+Laravel Cascade Preview is developed through small, reviewable pull requests. The report foundation and MySQL analyzer are implemented; Laravel and Filament integrations remain separate phases. Later phases may refine the unreleased API when integration tests reveal a better design.
 
 | Step | Branch | Deliverable | Completion criteria |
 | --- | --- | --- | --- |
@@ -20,7 +20,7 @@ Laravel Cascade Preview is developed through small, reviewable pull requests. On
 
 ## Decisions to validate with MySQL tests
 
-MySQL enforces its own cascade limits and restrictions. The analyzer must respect actual database semantics, not assume that walking an Eloquent relationship graph reproduces a delete. Composite foreign keys, self-references, alternate referenced keys, overlapping paths, and cross-schema references need dedicated fixtures before being claimed as supported.
+MySQL enforces its own cascade limits and restrictions. The analyzer follows database constraints rather than Eloquent relationship methods. The current implementation supports alternate unique referenced keys and overlapping paths. Composite keys, self-references/cycles, and visible cross-schema cascade references are explicitly rejected and covered by MySQL fixtures. See [MySQL behavior](MYSQL.md) for the exact scope.
 
 The engine must account for the configured connection and table prefix. Counts must reflect database rows rather than Eloquent global scopes, including soft-deleted child rows when the database would physically cascade to them. Resource limits must stop expensive analysis with an explicit error, and repeated previews must not reuse stale row counts.
 

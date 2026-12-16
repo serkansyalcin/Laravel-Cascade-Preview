@@ -6,10 +6,14 @@ All notable changes to this project will be documented here. Releases follow [Se
 
 ### Added
 
+- Read-only `MySqlCascadeAnalyzer` using MySQL foreign key metadata, with nested cascade counts and deduplication across overlapping paths.
+- Support for physical table prefixes, quoted identifiers, alternate unique referenced keys, string/binary keys, and unsigned BIGINT keys beyond PHP's integer range.
+- Per-preview row, query, and depth limits, with explicit failures for unsupported schemas, missing root records, and failed reads.
+- Real MySQL 8.0/8.4 integration tests, an isolated Docker test setup, and database CI jobs on PHP 8.2/8.5.
 - Immutable `DeletePreview` and `TableImpact` report objects with per-table counts and JSON serialization.
 - Separate totals for all affected rows and related rows, excluding the selected record.
 - Validation against duplicate table entries, negative counts, missing root records, and integer overflow.
 - PHPUnit tests, Laravel Pint formatting, and a PHP 8.2–8.5 GitHub Actions matrix.
 - Contribution guidelines, issue templates, and an incremental release roadmap.
 
-No version has been released yet. MySQL inspection, Eloquent integration, and Filament support are planned in separate pull requests.
+No version has been released yet. Eloquent integration and optional Filament support are planned in separate pull requests.
