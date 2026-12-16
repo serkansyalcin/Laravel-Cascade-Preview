@@ -8,7 +8,7 @@ See what a delete will affect before you confirm it.
 
 Laravel Cascade Preview counts the rows that MySQL can delete through `ON DELETE CASCADE` foreign keys. It follows nested constraints, counts each affected row once, and returns a per-table report without deleting anything.
 
-> **Development status:** The MySQL analyzer and Laravel integration are implemented. The optional Filament confirmation dialog is the next increment. No Composer release has been published yet. See the [roadmap](docs/ROADMAP.md).
+> **Development status:** The MySQL analyzer and Laravel integration are implemented. Optional Filament 5 delete confirmation actions are available. No Composer release has been published yet. See the [roadmap](docs/ROADMAP.md).
 
 ## Usage
 
@@ -183,6 +183,18 @@ Pass exact physical table names, including any prefix. The direct analyzer uses 
 Counts describe potential cascade deletions; they do not prove a delete will succeed. `RESTRICT` or `NO ACTION` constraints can block deletion. `SET NULL` updates, observers, triggers, owner timestamp touches, jobs, and external side effects are outside the count. Authorize access in your application before requesting a preview.
 
 The connection must be able to read the relevant tables and see their foreign key metadata. MySQL can hide constraints involving inaccessible tables. Concurrent changes can affect a preview during analysis and before deletion. The analyzer inherits the caller's transaction and isolation context. See the [consistency and permissions requirements](docs/MYSQL.md#consistency-and-permissions).
+
+## Filament 5
+
+```php
+use CascadePreview\Filament\Actions\DeleteAction;
+use CascadePreview\Filament\Actions\ForceDeleteAction;
+
+DeleteAction::make();
+ForceDeleteAction::make();
+```
+
+These extend Filament's per-record actions with a cascade table in the confirmation modal. Incomplete previews disable submission and halt deletion. Use the standard Filament delete action for normal soft deletion. Filament remains optional; bulk actions and Filament 3/4 are not supported. See [the Filament guide](docs/FILAMENT.md).
 
 ## Report objects
 

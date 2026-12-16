@@ -17,6 +17,8 @@ final class CascadePreviewServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->loadViewsFrom(__DIR__.'/../resources/views', 'cascade-preview');
+
         if ($this->app->runningInConsole()) {
             $this->publishes([
                 __DIR__.'/../config/cascade-preview.php' => config_path('cascade-preview.php'),
