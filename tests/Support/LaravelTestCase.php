@@ -17,7 +17,7 @@ abstract class LaravelTestCase extends TestCase
         $app = parent::resolveApplication();
         $this->temporaryPath = sys_get_temp_dir().'/cascade-preview-laravel-'.bin2hex(random_bytes(8));
 
-        foreach (['bootstrap/cache', 'config', 'storage/framework/views', 'storage/logs'] as $directory) {
+        foreach (['bootstrap/cache', 'config', 'resources/views', 'storage/framework/views', 'storage/logs'] as $directory) {
             mkdir($this->temporaryPath.'/'.$directory, 0777, true);
         }
 
@@ -43,6 +43,11 @@ abstract class LaravelTestCase extends TestCase
 
     protected function defineEnvironment($app): void
     {
+        // Older Testbench versions can resolve the default compiled path to false.
+        $app['config']->set('view.compiled', $this->temporaryPath.'/storage/framework/views');
+        $app['config']->set('view.paths', [$this->temporaryPath.'/resources/views']);
+        $app['config']->set('session.driver', 'array');
+        $app['config']->set('session.lifetime', 120);
         $app['config']->set('database.default', 'testing');
         $app['config']->set('database.connections.testing', ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '']);
     }
