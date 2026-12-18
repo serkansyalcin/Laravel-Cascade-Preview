@@ -1,6 +1,6 @@
 # Roadmap
 
-Laravel Cascade Preview is developed through small, reviewable pull requests. The report foundation, MySQL analyzer, and Laravel integration are implemented; optional Filament 5 integration is implemented; [v0.1.0](https://packagist.org/packages/serkansyalcin/laravel-cascade-preview) is published. The steps below record the initial delivery sequence. Later phases may refine the unreleased API when integration tests reveal a better design.
+Laravel Cascade Preview is developed through small, reviewable pull requests. The report foundation, database analyzers, Laravel integration, and optional Filament 5 actions are implemented. [v0.3.0](releases/v0.3.0.md) brings MariaDB, PostgreSQL, and SQLite support alongside MySQL. The steps below record the initial delivery sequence and follow-up issues.
 
 | Step | Branch | Deliverable | Completion criteria |
 | --- | --- | --- | --- |

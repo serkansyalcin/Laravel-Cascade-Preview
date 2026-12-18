@@ -1,13 +1,13 @@
 # Release process
 
-[v0.2.0](https://github.com/serkansyalcin/laravel-cascade-preview/releases/tag/v0.2.0) is the latest published GitHub release and is available on [Packagist](https://packagist.org/packages/serkansyalcin/laravel-cascade-preview). Continue the same branch, PR, CI, and tag process for subsequent versions.
+Version-specific notes are stored in [docs/releases](releases), including the [v0.3.0 notes](releases/v0.3.0.md). Check [GitHub releases](https://github.com/serkansyalcin/laravel-cascade-preview/releases) and [Packagist](https://packagist.org/packages/serkansyalcin/laravel-cascade-preview) for published versions. Continue the same branch, PR, CI, and tag process for subsequent versions. The maintainer performs branch and tag pushes.
 
 For each release, add `docs/releases/vX.Y.Z.md`. The workflow accepts semantic version tags, requires successful master CI on the tagged commit, and publishes the matching release notes.
 
 ## Before tagging
 
 1. Complete and review the focused PRs in the [roadmap](ROADMAP.md).
-2. Confirm CI is green for the documented PHP, Laravel, MySQL, and optional Filament versions. Run real MySQL integration tests, not only SQLite substitutes.
+2. Confirm CI is green for the documented PHP, Laravel, MySQL, MariaDB, PostgreSQL, SQLite, and optional Filament versions, including lowest dependencies. Run the independent real-server suites alongside SQLite tests.
 3. Run `composer check` and `composer audit` against fresh dependencies. Resolve failures before release.
 4. Verify the installation and README examples in a clean Laravel application, with and without Filament.
 5. Replace planned examples and compatibility targets with verified instructions. Keep unsupported behavior explicit.
@@ -18,11 +18,11 @@ For each release, add `docs/releases/vX.Y.Z.md`. The workflow accepts semantic v
 
 Use the following repository description:
 
-> Preview the rows affected by MySQL ON DELETE CASCADE before deleting a Laravel model, with optional Filament confirmation dialogs.
+> Preview the rows affected by ON DELETE CASCADE on MySQL, MariaDB, PostgreSQL, or SQLite before deleting a Laravel model, with optional Filament confirmation dialogs.
 
 Suggested GitHub topics:
 
-`laravel`, `laravel-package`, `php`, `mysql`, `foreign-keys`, `cascade-delete`, `delete-preview`, `eloquent`, `filament`
+`laravel`, `laravel-package`, `php`, `mysql`, `mariadb`, `postgresql`, `sqlite`, `foreign-keys`, `cascade-delete`, `delete-preview`, `eloquent`, `filament`
 
 Suggested PR labels:
 
