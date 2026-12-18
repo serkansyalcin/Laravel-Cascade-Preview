@@ -11,7 +11,7 @@ composer install
 composer check
 ```
 
-PHP 8.2 or newer and PDO are required; Laravel 13 requires PHP 8.3+. The default tests cover unit behavior and Laravel/Testbench integration without a MySQL server. Enable `pdo_sqlite` for the unsupported-driver checks. MySQL integration tests require `pdo_mysql` and an isolated MySQL test server.
+PHP 8.2 or newer and PDO are required; Laravel 13 requires PHP 8.3+. The default tests cover unit behavior and Laravel/Testbench integration without a MySQL server. Enable `pdo_sqlite` for SQLite integration and connection validation tests. MySQL integration tests require `pdo_mysql` and an isolated MySQL test server.
 
 Use `composer format` to apply code style and `composer test` to run the default tests. `composer check` validates package metadata, style, and tests together.
 
@@ -96,6 +96,14 @@ composer test:laravel-pgsql
 ```
 
 Never target a production database. The fixtures verify real-delete counts, immediate/deferred constraint behavior, quoted identifiers, RLS/permission failures, model APIs, Artisan, Filament, and limits. See [the PostgreSQL scope](docs/POSTGRESQL.md).
+
+## SQLite integration tests
+
+```bash
+composer test:sqlite
+```
+
+Requires SQLite 3.37+ and `pdo_sqlite`. Fixtures use isolated in-memory databases with foreign keys enabled and compare reports with real deletes, including deferred checks, failed commits, and repairs. The suite fails on skipped tests and runs separately in every PHP/Laravel CI job. MySQL, MariaDB, and PostgreSQL keep their independent server suites. See [SQLite scope](docs/SQLITE.md).
 
 ## Pull requests
 

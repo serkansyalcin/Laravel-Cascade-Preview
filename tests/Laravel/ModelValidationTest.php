@@ -64,7 +64,9 @@ final class ModelValidationTest extends LaravelTestCase
     public function test_force_delete_previews_still_require_a_supported_connection(): void
     {
         $model = (new SoftDeletingUser)->newFromBuilder(['id' => 15]);
+        $model->getConnection()->getPdo()->exec('PRAGMA foreign_keys = OFF');
         $this->expectException(UnsupportedDatabase::class);
+        $this->expectExceptionMessage('foreign_keys');
 
         $model->previewForceDelete();
     }
