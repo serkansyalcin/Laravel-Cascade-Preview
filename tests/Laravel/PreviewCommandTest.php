@@ -6,6 +6,7 @@ namespace CascadePreview\Tests\Laravel;
 
 use CascadePreview\Tests\Support\LaravelTestCase;
 use CascadePreview\Tests\Support\Models\User;
+use Illuminate\Database\Connection;
 use Illuminate\Support\Facades\Artisan;
 
 final class PreviewCommandTest extends LaravelTestCase
@@ -24,6 +25,8 @@ final class PreviewCommandTest extends LaravelTestCase
 
     public function test_unsupported_connections_fail_before_querying_a_table(): void
     {
-        $this->artisan('cascade:preview', ['model' => User::class, 'id' => '15'])->expectsOutputToContain('MySQL, MariaDB, or PostgreSQL connection')->assertFailed();
+        $this->app['db']->extend('unsupported', static fn () => new Connection(new \PDO('sqlite::memory:'), config: ['driver' => 'unsupported']));
+        $this->app['config']->set('database.connections.unsupported', ['driver' => 'unsupported']);
+        $this->artisan('cascade:preview', ['model' => User::class, 'id' => '15', '--connection' => 'unsupported'])->expectsOutputToContain('MySQL, MariaDB, PostgreSQL, or SQLite connection')->assertFailed();
     }
 }

@@ -25,6 +25,12 @@
         <testsuite name="LaravelPostgreSQL">
             <directory>tests/LaravelPostgreSql</directory>
         </testsuite>
+        <testsuite name="SQLite">
+            <directory>tests/Sqlite</directory>
+        </testsuite>
+        <testsuite name="LaravelSQLite">
+            <directory>tests/LaravelSqlite</directory>
+        </testsuite>
     </testsuites>
     <source>
         <include>

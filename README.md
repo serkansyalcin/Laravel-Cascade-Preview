@@ -9,7 +9,7 @@
 
 See what a delete will affect before you confirm it.
 
-Laravel Cascade Preview counts the rows that MySQL, MariaDB, or PostgreSQL can delete through `ON DELETE CASCADE` foreign keys. It follows nested constraints, counts each affected row once, and returns a per-table report without deleting anything.
+Laravel Cascade Preview counts the rows that MySQL, MariaDB, PostgreSQL, or SQLite can delete through `ON DELETE CASCADE` foreign keys. It follows nested constraints, counts each affected row once, and returns a per-table report without deleting anything.
 
 ## Filament preview
 
@@ -108,7 +108,7 @@ The facade and service also expose `previewForceDelete($model)`. Already soft-de
 
 Database analysis requires PDO and either `pdo_mysql` for MySQL 8.0/8.4 or MariaDB 10.11/11.4, or `pdo_pgsql` for PostgreSQL 15/18. MySQL/MariaDB tables require InnoDB with foreign key checks enabled. PostgreSQL requires ordinary tables and enabled constraint triggers; [its schema and transaction scope](docs/POSTGRESQL.md) is explicit. Reachable tables must have a single integer or string primary key. Cascade constraints must use one column referencing a single-column unique key. Filament is not required.
 
-MariaDB connections can use Laravel's `mariadb` driver or an existing `mysql` configuration; PostgreSQL uses `pgsql`. Server versions are detected on each preview. MariaDB requires `SELECT, REFERENCES` privileges on the relevant schema for readable foreign key rules. PostgreSQL requires schema `USAGE` and full `SELECT` on relevant tables. MariaDB and PostgreSQL support are unreleased; the published v0.2.0 release supports MySQL only.
+MariaDB connections can use Laravel's `mariadb` driver or an existing `mysql` configuration; PostgreSQL uses `pgsql`. Server versions are detected on each preview. MariaDB requires `SELECT, REFERENCES` privileges on the relevant schema for readable foreign key rules. PostgreSQL requires schema `USAGE` and full `SELECT` on relevant tables. SQLite uses `sqlite`, requires `pdo_sqlite` and SQLite 3.37+, and requires enabled foreign key enforcement; see [its schema and deferred-constraint scope](docs/SQLITE.md). MariaDB, PostgreSQL, and SQLite support are unreleased; the published v0.2.0 release supports MySQL only.
 
 For development:
 
@@ -184,7 +184,7 @@ try {
 }
 ```
 
-See [Laravel behavior](docs/LARAVEL.md), [MySQL/MariaDB behavior](docs/MYSQL.md), and [PostgreSQL behavior](docs/POSTGRESQL.md) for connections, model keys, limits, and exception types.
+See [Laravel behavior](docs/LARAVEL.md), [MySQL/MariaDB behavior](docs/MYSQL.md), [PostgreSQL behavior](docs/POSTGRESQL.md), and [SQLite behavior](docs/SQLITE.md) for connections, model keys, limits, and exception types.
 
 ## Direct PDO analysis
 
@@ -204,7 +204,7 @@ $analyzer = new MySqlCascadeAnalyzer(
 $preview = $analyzer->preview('app_users', 15);
 ```
 
-Pass exact physical table names, including any prefix. The direct analyzer uses the supplied `AnalysisLimits`; the Laravel config is consumed by the model/facade/service APIs. `MySqlCascadeAnalyzer` also accepts PDO connections to MariaDB; use `PostgreSqlCascadeAnalyzer` for PostgreSQL connections.
+Pass exact physical table names, including any prefix. The direct analyzer uses the supplied `AnalysisLimits`; the Laravel config is consumed by the model/facade/service APIs. `MySqlCascadeAnalyzer` also accepts PDO connections to MariaDB; use `PostgreSqlCascadeAnalyzer` for PostgreSQL connections and `SqliteCascadeAnalyzer` for SQLite.
 
 ## Scope and limitations
 
@@ -260,6 +260,7 @@ composer test:mysql           # Core analyzer against real MySQL or MariaDB
 composer test:laravel-mysql    # Eloquent APIs against real MySQL or MariaDB
 composer test:pgsql           # Core analyzer against real PostgreSQL
 composer test:laravel-pgsql    # Eloquent APIs against real PostgreSQL
+composer test:sqlite          # SQLite analyzer and Eloquent APIs; requires pdo_sqlite
 ```
 
 Run both database suites in isolated Docker containers:

@@ -58,7 +58,7 @@ final class PreviewCommand extends Command
             }
 
             if (! AnalyzerFactory::supports($model->getConnection()->getDriverName())) {
-                throw new InvalidArgumentException('Cascade previews require a Laravel MySQL, MariaDB, or PostgreSQL connection.');
+                throw new InvalidArgumentException('Cascade previews require a Laravel MySQL, MariaDB, PostgreSQL, or SQLite connection.');
             }
 
             $query = $model->newQuery()->useWritePdo();

@@ -84,7 +84,10 @@ jobs:
           composer require "orchestra/testbench:${{ matrix.testbench }}" --dev --no-update --no-interaction
           composer update --${{ matrix.dependencies }} --prefer-dist --no-interaction --no-progress
       - name: Run tests
-        run: composer test
+        run: |
+          composer test
+          php -r '$pdo = new PDO("sqlite::memory:"); echo "SQLite ", $pdo->query("SELECT sqlite_version()")->fetchColumn(), PHP_EOL;'
+          composer test:sqlite
 
   style:
     name: Code style

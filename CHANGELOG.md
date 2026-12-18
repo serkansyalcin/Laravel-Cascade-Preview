@@ -6,6 +6,7 @@ All notable changes to this project will be documented here. Releases follow [Se
 
 ### Added
 
+- SQLite 3.37+ support through Laravel's `sqlite` driver and direct `SqliteCascadeAnalyzer`, with explicit enforcement/key checks, conservative deferred-reference reports, and actual-delete integration tests.
 - PostgreSQL 15+ previews through Laravel's `pgsql` driver and direct `PostgreSqlCascadeAnalyzer`, with catalog inspection, quoted schemas, UUID/text keys, and real PostgreSQL 15/18 tests.
 - Explicit PostgreSQL errors for unsupported deferrable constraints, active row-level security, unreadable child tables, partitioning/inheritance, and disabled enforcement.
 - MariaDB 10.11+ support through Laravel's `mariadb` or `mysql` driver and direct PDO analysis, preserving existing report, Artisan, and Filament APIs.

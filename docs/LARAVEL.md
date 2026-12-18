@@ -27,6 +27,8 @@ Both Laravel's `mysql` and `mariadb` connection drivers are supported. For Maria
 
 PostgreSQL 15+ uses Laravel's `pgsql` driver and `pdo_pgsql`. Its analyzer resolves the root through the connection's `search_path` and then qualifies all reads with that schema. Configure custom schemas through the connection; model table names remain unqualified. PostgreSQL-specific constraints, permissions, and deferred checks follow the [PostgreSQL guide](POSTGRESQL.md).
 
+SQLite 3.37+ uses Laravel's `sqlite` driver and `pdo_sqlite`. Enable `foreign_key_constraints` on the connection before requesting previews. The analyzer requires ordinary tables in `main`, validates key storage and foreign keys, and preserves the connection's deferral settings. See the [SQLite guide](SQLITE.md) for supported schemas and blocker timing. `SqliteCascadeAnalyzer` exposes the same direct PDO API.
+
 ## Model identity
 
 The model must represent a persisted record: `$model->exists` must be true and its stored key must be an integer or string. A new unsaved model throws `InvalidModel`, even if an ID was assigned manually.
