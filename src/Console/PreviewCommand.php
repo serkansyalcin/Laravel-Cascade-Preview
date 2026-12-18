@@ -23,7 +23,7 @@ final class PreviewCommand extends Command
         {--force : Preview physical deletion, including soft-deleted roots}
         {--format=text : Output format: text or json}';
 
-    protected $description = 'Preview MySQL cascade deletions without deleting any records';
+    protected $description = 'Preview MySQL or MariaDB cascade deletions without deleting any records';
 
     public function handle(CascadePreview $previewer): int
     {
@@ -56,8 +56,8 @@ final class PreviewCommand extends Command
                 $model->setConnection($this->option('connection'));
             }
 
-            if ($model->getConnection()->getDriverName() !== 'mysql') {
-                throw new InvalidArgumentException('Cascade previews require a Laravel MySQL connection.');
+            if (! in_array($model->getConnection()->getDriverName(), ['mysql', 'mariadb'], true)) {
+                throw new InvalidArgumentException('Cascade previews require a Laravel MySQL or MariaDB connection.');
             }
 
             $query = $model->newQuery()->useWritePdo();

@@ -149,3 +149,55 @@ jobs:
           CASCADE_PREVIEW_MYSQL_DSN: mysql:host=127.0.0.1;port=${{ job.services.mysql.ports['3306'] }};charset=utf8mb4
           CASCADE_PREVIEW_MYSQL_USER: root
           CASCADE_PREVIEW_MYSQL_PASSWORD: cascade-preview-tests
+
+  mariadb:
+    name: MariaDB ${{ matrix.mariadb }} / Laravel ${{ matrix.laravel }} / ${{ matrix.driver }} driver
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mariadb: ['10.11', '11.4']
+        laravel: ['12.*', '13.*']
+        driver: ['mysql', 'mariadb']
+        include:
+          - laravel: '12.*'
+            testbench: '10.*'
+            php: '8.2'
+          - laravel: '13.*'
+            testbench: '11.*'
+            php: '8.5'
+    services:
+      mariadb:
+        image: mariadb:${{ matrix.mariadb }}
+        env:
+          MARIADB_ROOT_PASSWORD: cascade-preview-tests
+          MARIADB_ROOT_HOST: '%'
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: dom, intl, mbstring, pdo_mysql, xml, xmlwriter, zip
+          coverage: none
+          tools: composer:v2
+      - name: Install dependencies
+        run: |
+          composer require "illuminate/support:${{ matrix.laravel }}" --no-update --no-interaction
+          composer require "orchestra/testbench:${{ matrix.testbench }}" --dev --no-update --no-interaction
+          composer update --prefer-dist --no-interaction --no-progress
+      - name: Run shared database and Laravel integration tests on MariaDB
+        run: |
+          composer test:mysql
+          composer test:laravel-mysql
+        env:
+          CASCADE_PREVIEW_MYSQL_DSN: mysql:host=127.0.0.1;port=${{ job.services.mariadb.ports['3306'] }};charset=utf8mb4
+          CASCADE_PREVIEW_MYSQL_USER: root
+          CASCADE_PREVIEW_MYSQL_PASSWORD: cascade-preview-tests
+          CASCADE_PREVIEW_TEST_DRIVER: ${{ matrix.driver }}

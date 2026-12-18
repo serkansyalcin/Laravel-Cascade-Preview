@@ -61,7 +61,7 @@ final class ModelValidationTest extends LaravelTestCase
         $this->app->make(CascadePreview::class)->previewDelete($model);
     }
 
-    public function test_force_delete_previews_still_require_a_mysql_connection(): void
+    public function test_force_delete_previews_still_require_a_supported_connection(): void
     {
         $model = (new SoftDeletingUser)->newFromBuilder(['id' => 15]);
         $this->expectException(UnsupportedDatabase::class);

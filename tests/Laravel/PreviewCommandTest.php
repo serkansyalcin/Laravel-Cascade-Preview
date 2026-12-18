@@ -24,6 +24,6 @@ final class PreviewCommandTest extends LaravelTestCase
 
     public function test_unsupported_connections_fail_before_querying_a_table(): void
     {
-        $this->artisan('cascade:preview', ['model' => User::class, 'id' => '15'])->expectsOutputToContain('MySQL connection')->assertFailed();
+        $this->artisan('cascade:preview', ['model' => User::class, 'id' => '15'])->expectsOutputToContain('MySQL or MariaDB connection')->assertFailed();
     }
 }

@@ -23,6 +23,8 @@ The service can be injected by its class name. It is shared by the container, bu
 
 The service uses the write PDO via `getPdo()`, rather than a potentially stale read replica. It applies the configured table prefix once to the model's table name. The report uses physical table names and the resolved connection name.
 
+Both Laravel's `mysql` and `mariadb` connection drivers are supported. For MariaDB 10.11+, use a normal Laravel MariaDB connection (`'driver' => 'mariadb'`) or keep an existing MySQL connection configuration pointing to MariaDB. Both require `pdo_mysql`; the analyzer checks the actual server version, selected database, and foreign key enforcement independently of the Laravel driver label. Model, facade, Artisan, and Filament usage is identical on both engines. See the [tested database versions and schema scope](MYSQL.md).
+
 ## Model identity
 
 The model must represent a persisted record: `$model->exists` must be true and its stored key must be an integer or string. A new unsaved model throws `InvalidModel`, even if an ID was assigned manually.
@@ -40,7 +42,7 @@ Custom overrides of Eloquent deletion/query methods, observers, owner touches, a
 
 ## Soft deletion and force deletion
 
-`previewDelete()` throws `SoftDeleteNotSupported` when `SoftDeletes` is present, including through a parent class or nested trait. A timestamp update does not trigger MySQL cascade deletion, so a physical cascade report would describe a different operation.
+`previewDelete()` throws `SoftDeleteNotSupported` when `SoftDeletes` is present, including through a parent class or nested trait. A timestamp update does not trigger database cascade deletion, so a physical cascade report would describe a different operation.
 
 Use `previewForceDelete()` to explicitly preview physical deletion:
 

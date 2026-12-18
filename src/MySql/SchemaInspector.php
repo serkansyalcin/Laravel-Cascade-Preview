@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CascadePreview\MySql;
 
+use CascadePreview\Exceptions\PreviewException;
 use CascadePreview\Exceptions\UnsupportedSchema;
 
 /** @internal Inspects only tables reachable through ON DELETE CASCADE. */
@@ -55,17 +56,23 @@ final readonly class SchemaInspector
         foreach ($this->connection->select(
             'SELECT k.CONSTRAINT_SCHEMA, k.CONSTRAINT_NAME, k.TABLE_NAME, k.COLUMN_NAME, k.REFERENCED_COLUMN_NAME, r.DELETE_RULE
              FROM information_schema.KEY_COLUMN_USAGE k
-             JOIN information_schema.REFERENTIAL_CONSTRAINTS r
+             LEFT JOIN information_schema.REFERENTIAL_CONSTRAINTS r
                ON r.CONSTRAINT_SCHEMA = k.CONSTRAINT_SCHEMA AND r.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND r.TABLE_NAME = k.TABLE_NAME
-             WHERE k.REFERENCED_TABLE_SCHEMA = ? AND k.REFERENCED_TABLE_NAME = ? AND r.DELETE_RULE IN (\'CASCADE\', \'RESTRICT\', \'NO ACTION\')
+             WHERE k.REFERENCED_TABLE_SCHEMA = ? AND k.REFERENCED_TABLE_NAME = ?
+               AND (r.DELETE_RULE IN (\'CASCADE\', \'RESTRICT\', \'NO ACTION\') OR r.DELETE_RULE IS NULL)
              ORDER BY k.CONSTRAINT_SCHEMA, k.TABLE_NAME, k.CONSTRAINT_NAME, k.ORDINAL_POSITION',
             [$this->connection->schema, $table],
         ) as $column) {
+            if ($column[5] === null) {
+                throw new PreviewException("The delete rule for constraint [{$column[1]}] is not visible. Ensure foreign key metadata is readable; MariaDB may require REFERENCES privileges. No complete report was produced.");
+            }
+
             if ($column[0] !== $this->connection->schema) {
                 throw new UnsupportedSchema("Cross-schema cascade constraint [{$column[1]}] is not supported.");
             }
 
-            $constraints[$column[1]][] = $column;
+            // MariaDB 12.1+ permits the same constraint name in different tables.
+            $constraints[$column[2]."\0".$column[1]][] = $column;
         }
 
         $children = [];
