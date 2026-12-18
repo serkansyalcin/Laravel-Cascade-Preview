@@ -6,6 +6,8 @@ All notable changes to this project will be documented here. Releases follow [Se
 
 ### Added
 
+- PostgreSQL 15+ previews through Laravel's `pgsql` driver and direct `PostgreSqlCascadeAnalyzer`, with catalog inspection, quoted schemas, UUID/text keys, and real PostgreSQL 15/18 tests.
+- Explicit PostgreSQL errors for unsupported deferrable constraints, active row-level security, unreadable child tables, partitioning/inheritance, and disabled enforcement.
 - MariaDB 10.11+ support through Laravel's `mariadb` or `mysql` driver and direct PDO analysis, preserving existing report, Artisan, and Filament APIs.
 - MariaDB 10.11/11.4 CI coverage for both Laravel connection drivers, using shared real-database fixtures and actual-delete comparisons.
 - An isolated MariaDB Docker test override and explicit server-version validation, including compatibility-prefixed version strings.

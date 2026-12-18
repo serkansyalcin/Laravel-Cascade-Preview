@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace CascadePreview\MySql;
+namespace CascadePreview\Analysis;
 
 /** @internal */
 final readonly class TableDefinition

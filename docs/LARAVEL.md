@@ -25,6 +25,8 @@ The service uses the write PDO via `getPdo()`, rather than a potentially stale r
 
 Both Laravel's `mysql` and `mariadb` connection drivers are supported. For MariaDB 10.11+, use a normal Laravel MariaDB connection (`'driver' => 'mariadb'`) or keep an existing MySQL connection configuration pointing to MariaDB. Both require `pdo_mysql`; the analyzer checks the actual server version, selected database, and foreign key enforcement independently of the Laravel driver label. Model, facade, Artisan, and Filament usage is identical on both engines. See the [tested database versions and schema scope](MYSQL.md).
 
+PostgreSQL 15+ uses Laravel's `pgsql` driver and `pdo_pgsql`. Its analyzer resolves the root through the connection's `search_path` and then qualifies all reads with that schema. Configure custom schemas through the connection; model table names remain unqualified. PostgreSQL-specific constraints, permissions, and deferred checks follow the [PostgreSQL guide](POSTGRESQL.md).
+
 ## Model identity
 
 The model must represent a persisted record: `$model->exists` must be true and its stored key must be an integer or string. A new unsaved model throws `InvalidModel`, even if an ID was assigned manually.
@@ -70,3 +72,5 @@ The service reads `max_rows`, `max_queries`, `max_depth`, and `batch_size` on ea
 `InvalidModel` and `SoftDeleteNotSupported` extend `PreviewException`, alongside the [database analysis exceptions](MYSQL.md#errors). A failed preview is not an empty or partial report. The package never starts, commits, or rolls back a transaction; the current connection context determines visibility and isolation.
 
 The lower-level `MySqlCascadeAnalyzer` can still be instantiated directly. It accepts optional `keyColumn` in `preview($table, $key, keyColumn: 'uuid')` to require the specified primary key name. Direct analyzer instances consume their supplied `AnalysisLimits`, rather than resolving Laravel configuration.
+
+`PostgreSqlCascadeAnalyzer` exposes the same direct API for PostgreSQL PDO connections. Laravel's service selects the implementation for each model connection; no previous connection or schema is retained between previews.

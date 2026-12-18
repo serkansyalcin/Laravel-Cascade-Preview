@@ -1,0 +1,33 @@
+name: cascade-preview-pgsql-tests
+
+services:
+  postgres:
+    image: postgres:${POSTGRES_VERSION:-18}
+    environment:
+      POSTGRES_DB: cascade_preview_tests
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: cascade-preview-tests
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d cascade_preview_tests']
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+  tests:
+    build:
+      context: .
+      dockerfile: tests/PostgreSql/Dockerfile
+      args:
+        PHP_VERSION: ${PHP_VERSION:-8.5}
+    environment:
+      CASCADE_PREVIEW_PGSQL_DSN: 'pgsql:host=postgres;port=5432;dbname=cascade_preview_tests'
+      CASCADE_PREVIEW_PGSQL_USER: postgres
+      CASCADE_PREVIEW_PGSQL_PASSWORD: cascade-preview-tests
+    volumes:
+      - .:/app:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    depends_on:
+      postgres:
+        condition: service_healthy

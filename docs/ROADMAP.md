@@ -39,4 +39,4 @@ The engine must account for the configured connection and table prefix. Counts m
 
 ## Deferred
 
-PostgreSQL, SQLite, composite keys, self-referencing trees, and `SET NULL` impact reports are tracked above for separate PRs. Inferred Eloquent relationships, application-managed cascades, trigger analysis, and bulk deletion previews remain outside the current scope.
+SQLite, composite keys, self-referencing trees, and `SET NULL` impact reports are tracked above for separate PRs. Inferred Eloquent relationships, application-managed cascades, trigger analysis, and bulk deletion previews remain outside the current scope.

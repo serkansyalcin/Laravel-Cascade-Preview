@@ -76,6 +76,27 @@ The override defaults to MariaDB 11.4 and Laravel's `mariadb` driver. Set `MARIA
 
 For a native test runner, keep using the `CASCADE_PREVIEW_MYSQL_DSN`, `CASCADE_PREVIEW_MYSQL_USER`, and `CASCADE_PREVIEW_MYSQL_PASSWORD` variables for a dedicated MariaDB server: its PDO DSN still begins with `mysql:`. Set `CASCADE_PREVIEW_TEST_DRIVER=mariadb` for the Laravel suite. Shared fixtures compare nested/overlapping cascade and quoted-key counts with actual deletes, verify rejected deletes for restrictive references, and cover limits, read-only access, model APIs, Artisan, and Filament. The same schema/user administration privileges and isolation requirements apply.
 
+## PostgreSQL integration tests
+
+```bash
+docker compose -f compose.pgsql-testing.yml up --build --abort-on-container-exit --exit-code-from tests
+docker compose -f compose.pgsql-testing.yml down --volumes
+```
+
+The default is PostgreSQL 18 / PHP 8.5. After cleanup, set `POSTGRES_VERSION=15` to test the minimum supported series. Tests create and drop randomly named `cascade_preview_test_*` schemas and short-lived roles on a dedicated test server; the test account requires schema/role administration privileges. The analyzer itself uses SELECT reads. Both Laravel versions are covered independently in CI; other engine suites are not replaced by PostgreSQL tests.
+
+For a native PHP runner with `pdo_pgsql`:
+
+```bash
+export CASCADE_PREVIEW_PGSQL_DSN='pgsql:host=127.0.0.1;port=5432;dbname=cascade_preview_tests'
+export CASCADE_PREVIEW_PGSQL_USER='postgres'
+export CASCADE_PREVIEW_PGSQL_PASSWORD='your-test-password'
+composer test:pgsql
+composer test:laravel-pgsql
+```
+
+Never target a production database. The fixtures verify real-delete counts, immediate/deferred constraint behavior, quoted identifiers, RLS/permission failures, model APIs, Artisan, Filament, and limits. See [the PostgreSQL scope](docs/POSTGRESQL.md).
+
 ## Pull requests
 
 - Branch from `master` using a focused name such as `feat/mysql-inspector` or `fix/duplicate-row-counts`.
@@ -83,6 +104,7 @@ For a native test runner, keep using the `CASCADE_PREVIEW_MYSQL_DSN`, `CASCADE_P
 - Add tests for behavior changes, including incorrect counts and unsupported cases.
 - Update the English documentation and the `Unreleased` changelog section when public behavior changes.
 - Explain what changed, why, and how you verified it in the PR description.
+- The maintainer performs every push. Prepare a local commit and provide the exact push command and a ready PR description; verify the merge before beginning the next branch. The maintainer closes completed issues manually on GitHub after merging; use non-closing issue references in commits and PR descriptions.
 
 Use clear commit messages, for example `feat: add MySQL foreign key inspection`. Do not commit dependencies, credentials, or local environment files.
 

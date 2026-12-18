@@ -19,6 +19,12 @@
         <testsuite name="LaravelMySQL">
             <directory>tests/LaravelMySql</directory>
         </testsuite>
+        <testsuite name="PostgreSQL">
+            <directory>tests/PostgreSql</directory>
+        </testsuite>
+        <testsuite name="LaravelPostgreSQL">
+            <directory>tests/LaravelPostgreSql</directory>
+        </testsuite>
     </testsuites>
     <source>
         <include>

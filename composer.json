@@ -1,6 +1,6 @@
 {
     "name": "serkansyalcin/laravel-cascade-preview",
-    "description": "Preview the database rows affected by MySQL or MariaDB ON DELETE CASCADE constraints before deleting a Laravel model.",
+    "description": "Preview the database rows affected by MySQL, MariaDB, or PostgreSQL ON DELETE CASCADE before deleting a Laravel model.",
     "type": "library",
     "license": "MIT",
     "keywords": [
@@ -8,6 +8,7 @@
         "laravel-package",
         "mysql",
         "mariadb",
+        "postgresql",
         "foreign-key",
         "cascade",
         "delete-preview",
@@ -58,7 +59,9 @@
             "@lint",
             "@test"
         ],
-        "test:laravel-mysql": "phpunit --testsuite=LaravelMySQL --fail-on-skipped"
+        "test:laravel-mysql": "phpunit --testsuite=LaravelMySQL --fail-on-skipped",
+        "test:pgsql": "phpunit --testsuite=PostgreSQL --fail-on-skipped",
+        "test:laravel-pgsql": "phpunit --testsuite=LaravelPostgreSQL --fail-on-skipped"
     },
     "config": {
         "sort-packages": true
@@ -67,6 +70,7 @@
     "prefer-stable": true,
     "suggest": {
         "ext-pdo_mysql": "Required to analyze MySQL or MariaDB cascade constraints.",
+        "ext-pdo_pgsql": "Required to analyze PostgreSQL cascade constraints.",
         "filament/actions": "^5.0 enables optional cascade preview delete actions."
     },
     "extra": {
@@ -97,6 +101,7 @@
             "/pint.json",
             "/compose.testing.yml",
             "/compose.mariadb-testing.yml",
+            "/compose.pgsql-testing.yml",
             "/.dockerignore",
             "/.editorconfig",
             "/.gitattributes",

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CascadePreview;
 
 use CascadePreview\Analysis\AnalysisLimits;
+use CascadePreview\Analysis\AnalyzerFactory;
 use CascadePreview\Exceptions\InvalidModel;
 use CascadePreview\Exceptions\SoftDeleteNotSupported;
 use CascadePreview\Exceptions\UnsupportedDatabase;
@@ -60,8 +61,8 @@ final readonly class CascadePreview
 
         $connection = $model->getConnection();
 
-        if (! in_array($connection->getDriverName(), ['mysql', 'mariadb'], true)) {
-            throw new UnsupportedDatabase('Cascade previews require a Laravel MySQL or MariaDB connection.');
+        if (! AnalyzerFactory::supports($connection->getDriverName())) {
+            throw new UnsupportedDatabase('Cascade previews require a Laravel MySQL, MariaDB, or PostgreSQL connection.');
         }
 
         $limits = new AnalysisLimits(
@@ -72,9 +73,9 @@ final readonly class CascadePreview
         );
 
         // Resolve the write PDO for each call; do not retain tenant connections in this singleton.
-        $analyzer = new MySqlCascadeAnalyzer(
+        $analyzer = AnalyzerFactory::make(
             pdo: $connection->getPdo(),
-            connectionName: $connection->getName() ?? $model->getConnectionName() ?? 'mysql',
+            name: $connection->getName() ?? $model->getConnectionName() ?? $connection->getDriverName(),
             limits: $limits,
         );
 
