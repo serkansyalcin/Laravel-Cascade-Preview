@@ -9,7 +9,7 @@ use CascadePreview\Analysis\SchemaInspector as SchemaInspectorContract;
 use CascadePreview\Analysis\TableDefinition;
 use CascadePreview\Exceptions\UnsupportedSchema;
 
-/** @internal SQLite main tables with single, non-null integer/text keys. */
+/** @internal SQLite main tables with non-null integer/text primary key columns. */
 final readonly class SchemaInspector implements SchemaInspectorContract
 {
     public function __construct(private ReadConnection $connection) {}
@@ -20,21 +20,25 @@ final readonly class SchemaInspector implements SchemaInspectorContract
         $columns = $this->connection->select('SELECT name, type, "notnull", pk, hidden FROM pragma_table_xinfo(?, \'main\')', [$table]);
         $primary = array_values(array_filter($columns, static fn (array $column): bool => (int) $column[3] > 0));
         $indexes = $this->connection->select('SELECT origin FROM pragma_index_list(?, \'main\') WHERE origin = \'pk\'', [$table]);
-        $type = strtoupper(trim($primary[0][1] ?? ''));
-        $integer = in_array($type, ['INTEGER', 'INT', 'BIGINT', 'SMALLINT', 'TINYINT', 'MEDIUMINT', 'INT2', 'INT8'], true);
-        $text = preg_match('/^(TEXT|CHAR|VARCHAR|NCHAR|NVARCHAR|CLOB)(\s*\(\s*\d+\s*\))?$/', $type) === 1;
-        $rowidAlias = $type === 'INTEGER' && $indexes === [];
-
-        if (count($primary) !== 1 || (! $integer && ! $text) || (int) $primary[0][4] !== 0
-            || ((int) $primary[0][2] !== 1 && ! $rowidAlias)) {
-            throw new UnsupportedSchema("Table [{$table}] must have a single non-null integer or text primary key.");
+        if ($primary === []) {
+            throw new UnsupportedSchema("Table [{$table}] must have an integer/text primary key.");
         }
-
-        $key = $primary[0][0];
-        $storage = $integer ? 'integer' : 'text';
-        if ($this->connection->select('SELECT 1 FROM '.$this->connection->table($table).' WHERE typeof('.ReadConnection::quote($key).') <> ? LIMIT 1', [$storage]) !== []) {
-            throw new UnsupportedSchema("Table [{$table}] contains primary keys outside its declared integer/text storage type.");
+        usort($primary, static fn (array $a, array $b): int => (int) $a[3] <=> (int) $b[3]);
+        foreach ($primary as $column) {
+            $type = strtoupper(trim($column[1]));
+            $integer = in_array($type, ['INTEGER', 'INT', 'BIGINT', 'SMALLINT', 'TINYINT', 'MEDIUMINT', 'INT2', 'INT8'], true);
+            $text = preg_match('/^(TEXT|CHAR|VARCHAR|NCHAR|NVARCHAR|CLOB)(\s*\(\s*\d+\s*\))?$/', $type) === 1;
+            $rowidAlias = count($primary) === 1 && $type === 'INTEGER' && $indexes === [];
+            if ((! $integer && ! $text) || (int) $column[4] !== 0 || ((int) $column[2] !== 1 && ! $rowidAlias)) {
+                throw new UnsupportedSchema("Table [{$table}] must have non-null integer/text primary key columns.");
+            }
+            $storage = $integer ? 'integer' : 'text';
+            if ($this->connection->select('SELECT 1 FROM '.$this->connection->table($table).' WHERE typeof('.ReadConnection::quote($column[0]).') <> ? LIMIT 1', [$storage]) !== []) {
+                throw new UnsupportedSchema("Table [{$table}] contains primary keys outside its declared integer/text storage type.");
+            }
         }
+        $keys = array_column($primary, 0);
+        $key = $keys[0];
 
         $constraints = [];
         foreach ($this->connection->select(
@@ -55,6 +59,9 @@ final readonly class SchemaInspector implements SchemaInspectorContract
                 throw new UnsupportedSchema("Composite SQLite foreign key on [{$child}] is not supported.");
             }
             $this->ordinaryTable($child);
+            if ($parentColumn === null && count($keys) !== 1) {
+                throw new UnsupportedSchema("Implicit composite referenced keys on [{$child}] are not supported.");
+            }
             $parentColumn ??= $key;
             $parentTypes = array_column($columns, 1, 0);
             $childTypes = array_column($this->connection->select('SELECT name, type FROM pragma_table_xinfo(?, \'main\')', [$child]), 1, 0);
@@ -78,7 +85,7 @@ final readonly class SchemaInspector implements SchemaInspectorContract
             }
         }
 
-        return new TableDefinition($table, $key, $children, $blockers);
+        return new TableDefinition($table, count($keys) === 1 ? $key : $keys, $children, $blockers);
     }
 
     private function ordinaryTable(string $table): void

@@ -106,7 +106,7 @@ The facade and service also expose `previewForceDelete($model)`. Already soft-de
 | 12 | 8.2 | 10 |
 | 13 | 8.3 | 11 |
 
-Database analysis requires PDO and either `pdo_mysql` for MySQL 8.0/8.4 or MariaDB 10.11/11.4, or `pdo_pgsql` for PostgreSQL 15/18. MySQL/MariaDB tables require InnoDB with foreign key checks enabled. PostgreSQL requires ordinary tables and enabled constraint triggers; [its schema and transaction scope](docs/POSTGRESQL.md) is explicit. Reachable tables must have a single integer or string primary key. Cascade constraints must use one column referencing a single-column unique key. Filament is not required.
+Database analysis requires PDO and either `pdo_mysql` for MySQL 8.0/8.4 or MariaDB 10.11/11.4, or `pdo_pgsql` for PostgreSQL 15/18. MySQL/MariaDB tables require InnoDB with foreign key checks enabled. PostgreSQL requires ordinary tables and enabled constraint triggers; [its schema and transaction scope](docs/POSTGRESQL.md) is explicit. Roots must have a single integer or string primary key. Descendants also require a single key, except SQLite descendants can use non-null integer/text composite primary keys such as pivot tables. Cascade constraints must use one column referencing a single-column unique key. Filament is not required.
 
 MariaDB connections can use Laravel's `mariadb` driver or an existing `mysql` configuration; PostgreSQL uses `pgsql`. Server versions are detected on each preview. MariaDB requires `SELECT, REFERENCES` privileges on the relevant schema for readable foreign key rules. PostgreSQL requires schema `USAGE` and full `SELECT` on relevant tables. SQLite uses `sqlite`, requires `pdo_sqlite` and SQLite 3.37+, and requires enabled foreign key enforcement; see [its schema and deferred-constraint scope](docs/SQLITE.md). MariaDB, PostgreSQL, and SQLite support starts with [v0.3.0](docs/releases/v0.3.0.md); v0.2.0 supports MySQL only.
 
@@ -213,7 +213,7 @@ Pass exact physical table names, including any prefix. The direct analyzer uses 
 - Uses the original persisted key when the model has unsaved key changes or a key accessor.
 - Includes child rows hidden by Eloquent global scopes or soft deletes when the database would physically cascade to them.
 - Issues only `SELECT` queries. Does not fire model events, alter model attributes, change PDO settings, manage transactions, or cache row counts between previews.
-- Rejects unsaved models, cycles/self-references, composite keys, visible cross-schema cascades, and non-unique referenced keys.
+- Rejects unsaved models, cycles/self-references, composite root keys and foreign keys, visible cross-schema cascades, and non-unique referenced keys.
 
 Counts describe potential cascade deletions; they do not prove a delete will succeed. `RESTRICT` and `NO ACTION` references are included in the blocker report. `SET NULL` updates, observers, triggers, owner timestamp touches, jobs, and external side effects are outside the count. Authorize access in your application before requesting a preview.
 
