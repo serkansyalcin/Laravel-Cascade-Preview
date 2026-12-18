@@ -4,6 +4,10 @@ All notable changes to this project will be documented here. Releases follow [Se
 
 ## [Unreleased]
 
+### Added
+
+- SQLite cascade previews for existing child/pivot tables with composite non-null integer/text primary keys, including WITHOUT ROWID tables, overlapping paths, descendants through single-column unique references, and blocker counts. Root and foreign keys remain single-column.
+
 ## [0.3.0] - 2026-12-18
 
 ### Added

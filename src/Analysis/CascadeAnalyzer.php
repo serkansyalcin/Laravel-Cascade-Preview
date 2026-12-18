@@ -31,6 +31,10 @@ final readonly class CascadeAnalyzer
         $connection = $this->connection;
         $definitions = $this->definitions($table);
 
+        if (! is_string($definitions[$table]->primaryKey)) {
+            throw new UnsupportedSchema('Composite root primary keys are not supported. Select a root with a single primary key.');
+        }
+
         if ($keyColumn !== null && $keyColumn !== $definitions[$table]->primaryKey) {
             throw new UnsupportedSchema('The model key column must match the database table primary key.');
         }
@@ -42,7 +46,7 @@ final readonly class CascadeAnalyzer
             throw new RecordNotFound("The selected record does not exist in table [{$table}].");
         }
 
-        $affected = [$table => ['key:'.(string) $root[0][0] => $root[0][0]]];
+        $affected = [$table => [serialize($root[0]) => $root[0]]];
         $total = 1;
 
         // Parents precede children, so every incoming path is counted before a table is traversed.
@@ -52,22 +56,21 @@ final readonly class CascadeAnalyzer
             foreach ($parent->children as $foreignKey) {
                 $child = $definitions[$foreignKey->childTable];
 
-                foreach (array_chunk($keys, $this->limits->batchSize) as $batch) {
-                    $placeholders = implode(', ', array_fill(0, count($batch), '?'));
-                    $childPrimary = $connection::quote($child->primaryKey);
-                    $parentPrimary = $connection::quote($parent->primaryKey);
+                foreach ($this->batches($parent, $keys) as $batch) {
+                    [$predicate, $bindings] = $this->keyPredicate($parent, $batch);
+                    $childPrimary = implode(', ', array_map(static fn (string $column): string => 'c.'.$connection::quote($column), $child->primaryKeys()));
                     $childColumn = $connection::quote($foreignKey->childColumn);
                     $parentColumn = $connection::quote($foreignKey->parentColumn);
                     $limit = $this->limits->maxRows + 1;
                     $rows = $connection->select(
-                        "SELECT c.{$childPrimary} FROM {$connection->table($child->name)} c
+                        "SELECT {$childPrimary} FROM {$connection->table($child->name)} c
                          JOIN {$connection->table($parent->name)} p ON p.{$parentColumn} = c.{$childColumn}
-                         WHERE p.{$parentPrimary} IN ({$placeholders}) LIMIT {$limit}",
-                        $batch,
+                         WHERE {$predicate} LIMIT {$limit}",
+                        $bindings,
                     );
 
-                    foreach ($rows as [$childKey]) {
-                        $identity = 'key:'.(string) $childKey;
+                    foreach ($rows as $childKey) {
+                        $identity = serialize($childKey);
 
                         if (isset($affected[$child->name][$identity])) {
                             continue;
@@ -103,15 +106,14 @@ final readonly class CascadeAnalyzer
             $keys = array_values($affected[$parent->name] ?? []);
             foreach ($parent->blockers as $edge) {
                 $total = 0;
-                foreach (array_chunk($keys, $this->limits->batchSize) as $batch) {
-                    $placeholders = implode(', ', array_fill(0, count($batch), '?'));
+                foreach ($this->batches($parent, $keys) as $batch) {
+                    [$predicate, $bindings] = $this->keyPredicate($parent, $batch);
                     $parentColumn = $connection::quote($edge->parentColumn);
                     $childColumn = $connection::quote($edge->childColumn);
-                    $primary = $connection::quote($parent->primaryKey);
                     $result = $connection->select(
                         "SELECT COUNT(*) FROM {$connection->table($edge->childTable)} c
                          JOIN {$connection->table($parent->name)} p ON p.{$parentColumn} = c.{$childColumn}
-                         WHERE p.{$primary} IN ({$placeholders})", $batch,
+                         WHERE {$predicate}", $bindings,
                     );
                     $count = filter_var($result[0][0], FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
                     if ($count === false || $count > PHP_INT_MAX - $total) {
@@ -127,6 +129,32 @@ final readonly class CascadeAnalyzer
         usort($blockers, static fn (DeleteBlocker $a, DeleteBlocker $b): int => [$a->table, $a->constraint] <=> [$b->table, $b->constraint]);
 
         return $blockers;
+    }
+
+    /** @param list<list<int|string>> $keys */
+    private function batches(TableDefinition $table, array $keys): array
+    {
+        $width = count($table->primaryKeys());
+        // Keep composite-key binding counts below the traditional SQLite variable limit.
+        $size = $width === 1 ? $this->limits->batchSize : min($this->limits->batchSize, max(1, intdiv(900, $width)));
+
+        return array_chunk($keys, $size);
+    }
+
+    /** @return array{string, list<int|string>} */
+    private function keyPredicate(TableDefinition $table, array $batch): array
+    {
+        $connection = $this->connection;
+        $columns = array_map(static fn (string $column): string => 'p.'.$connection::quote($column), $table->primaryKeys());
+        $width = count($columns);
+        $bindings = array_merge(...$batch);
+        if ($width === 1) {
+            return [$columns[0].' IN ('.implode(', ', array_fill(0, count($batch), '?')).')', $bindings];
+        }
+
+        $tuple = '('.implode(', ', array_fill(0, $width, '?')).')';
+
+        return ['('.implode(', ', $columns).') IN (VALUES '.implode(', ', array_fill(0, count($batch), $tuple)).')', $bindings];
     }
 
     /** @return array<string, TableDefinition> Tables in topological order. */
