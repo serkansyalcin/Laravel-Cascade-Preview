@@ -9,7 +9,7 @@
 
 See what a delete will affect before you confirm it.
 
-Laravel Cascade Preview counts the rows that MySQL can delete through `ON DELETE CASCADE` foreign keys. It follows nested constraints, counts each affected row once, and returns a per-table report without deleting anything.
+Laravel Cascade Preview counts the rows that MySQL or MariaDB can delete through `ON DELETE CASCADE` foreign keys. It follows nested constraints, counts each affected row once, and returns a per-table report without deleting anything.
 
 ## Filament preview
 
@@ -89,7 +89,7 @@ $preview = app(CascadePreview::class)->previewDelete($user);
 
 ### Soft deletes
 
-Soft deletion updates a timestamp and does not invoke MySQL cascades. `previewDelete()` therefore throws `SoftDeleteNotSupported` for a model using `SoftDeletes`. To inspect a physical deletion explicitly:
+Soft deletion updates a timestamp and does not invoke database cascades. `previewDelete()` therefore throws `SoftDeleteNotSupported` for a model using `SoftDeletes`. To inspect a physical deletion explicitly:
 
 ```php
 $preview = $user->previewForceDelete();
@@ -106,7 +106,9 @@ The facade and service also expose `previewForceDelete($model)`. Already soft-de
 | 12 | 8.2 | 10 |
 | 13 | 8.3 | 11 |
 
-Database analysis requires PDO, `pdo_mysql`, and MySQL 8.0 or 8.4 with InnoDB tables and foreign key checks enabled. Reachable tables must have a single integer or string primary key. Cascade constraints must use one column referencing a single-column unique key. Filament is not required.
+Database analysis requires PDO, `pdo_mysql`, and MySQL 8.0/8.4 or MariaDB 10.11/11.4 with InnoDB tables and foreign key checks enabled. Reachable tables must have a single integer or string primary key. Cascade constraints must use one column referencing a single-column unique key. Filament is not required.
+
+MariaDB connections can use Laravel's `mariadb` driver or an existing `mysql` driver configuration. Both use `pdo_mysql`; the server version is detected on each preview. MariaDB requires `SELECT, REFERENCES` privileges on the relevant schema for readable foreign key rules. MariaDB support is unreleased; the published v0.2.0 release supports MySQL only.
 
 For development:
 
@@ -182,7 +184,7 @@ try {
 }
 ```
 
-See [Laravel behavior](docs/LARAVEL.md) and [MySQL behavior](docs/MYSQL.md) for connections, model keys, limits, and exception types.
+See [Laravel behavior](docs/LARAVEL.md) and [MySQL/MariaDB behavior](docs/MYSQL.md) for connections, model keys, limits, and exception types.
 
 ## Direct PDO analysis
 
@@ -202,14 +204,14 @@ $analyzer = new MySqlCascadeAnalyzer(
 $preview = $analyzer->preview('app_users', 15);
 ```
 
-Pass exact physical table names, including any prefix. The direct analyzer uses the supplied `AnalysisLimits`; the Laravel config is consumed by the model/facade/service APIs.
+Pass exact physical table names, including any prefix. The direct analyzer uses the supplied `AnalysisLimits`; the Laravel config is consumed by the model/facade/service APIs. `MySqlCascadeAnalyzer` also accepts PDO connections to MariaDB; its class name remains unchanged.
 
 ## Scope and limitations
 
 - Follows nested `ON DELETE CASCADE` constraints and counts each distinct affected row once across overlapping paths.
 - Uses the model's current connection and write PDO. Applies the connection prefix once and validates the model key column against the database primary key.
 - Uses the original persisted key when the model has unsaved key changes or a key accessor.
-- Includes child rows hidden by Eloquent global scopes or soft deletes when MySQL would physically cascade to them.
+- Includes child rows hidden by Eloquent global scopes or soft deletes when the database would physically cascade to them.
 - Issues only `SELECT` queries. Does not fire model events, alter model attributes, change PDO settings, manage transactions, or cache row counts between previews.
 - Rejects unsaved models, cycles/self-references, composite keys, visible cross-schema cascades, and non-unique referenced keys.
 
@@ -254,8 +256,8 @@ Each table appears once and the root table includes the selected record. Negativ
 composer test                 # Unit and Laravel tests; no MySQL server required
 composer lint                 # PHP formatting
 composer check                # Metadata, formatting, and default tests
-composer test:mysql           # Core analyzer against real MySQL
-composer test:laravel-mysql    # Eloquent APIs against real MySQL
+composer test:mysql           # Core analyzer against real MySQL or MariaDB
+composer test:laravel-mysql    # Eloquent APIs against real MySQL or MariaDB
 ```
 
 Run both database suites in isolated Docker containers:
@@ -265,7 +267,7 @@ docker compose -f compose.testing.yml up --build --abort-on-container-exit --exi
 docker compose -f compose.testing.yml down --volumes
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for server credentials and compatible dependency versions. CI covers Laravel 12 on PHP 8.2–8.5 and Laravel 13 on PHP 8.3–8.5, with MySQL 8.0/8.4 integration jobs for both framework versions.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for MariaDB Docker commands, server credentials, and compatible dependency versions. CI covers Laravel 12 on PHP 8.2–8.5 and Laravel 13 on PHP 8.3–8.5, with MySQL 8.0/8.4 and MariaDB 10.11/11.4 integration jobs for both framework versions. MariaDB jobs exercise both Laravel connection drivers.
 
 ## Contributing
 

@@ -22,7 +22,7 @@ abstract class LaravelMySqlTestCase extends LaravelTestCase
     protected function connect(string $name, PDO $pdo, string $schema, string $prefix = ''): Connection
     {
         $this->app['config']->set('database.connections.'.$name, [
-            'driver' => 'mysql',
+            'driver' => getenv('CASCADE_PREVIEW_TEST_DRIVER') ?: 'mysql',
             'database' => $schema,
             'prefix' => $prefix,
             'charset' => 'utf8mb4',

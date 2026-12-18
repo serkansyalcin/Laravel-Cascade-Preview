@@ -61,7 +61,20 @@ composer test:mysql
 composer test:laravel-mysql
 ```
 
-The suite creates and drops randomly named `cascade_preview_test_*` schemas, and creates short-lived users for permission tests. The test account therefore needs schema and user administration privileges on the test server. These requirements belong to the test harness; the analyzer itself works with a SELECT-only account. Never point the suite at a production server. `composer test:mysql` fails if database tests are skipped.
+The suite creates and drops randomly named `cascade_preview_test_*` schemas, and creates short-lived users for permission tests. The test account therefore needs schema and user administration privileges on the test server. These requirements belong to the test harness; the analyzer itself needs `SELECT` on MySQL and `SELECT, REFERENCES` on MariaDB for complete metadata visibility. Never point the suite at a production server. `composer test:mysql` fails if database tests are skipped.
+
+## MariaDB integration tests
+
+Run the same analyzer and Laravel suites against an isolated MariaDB server:
+
+```bash
+docker compose -p cascade-preview-mariadb-tests -f compose.testing.yml -f compose.mariadb-testing.yml up --build --abort-on-container-exit --exit-code-from tests
+docker compose -p cascade-preview-mariadb-tests -f compose.testing.yml -f compose.mariadb-testing.yml down --volumes
+```
+
+The override defaults to MariaDB 11.4 and Laravel's `mariadb` driver. Set `MARIADB_VERSION=10.11` to test the minimum supported series; set `CASCADE_PREVIEW_TEST_DRIVER=mysql` to verify an existing MySQL connection configuration on MariaDB. Clean up the test project before switching server versions. CI tests both series and drivers on Laravel 12/13, alongside the unchanged MySQL jobs.
+
+For a native test runner, keep using the `CASCADE_PREVIEW_MYSQL_DSN`, `CASCADE_PREVIEW_MYSQL_USER`, and `CASCADE_PREVIEW_MYSQL_PASSWORD` variables for a dedicated MariaDB server: its PDO DSN still begins with `mysql:`. Set `CASCADE_PREVIEW_TEST_DRIVER=mariadb` for the Laravel suite. Shared fixtures compare nested/overlapping cascade and quoted-key counts with actual deletes, verify rejected deletes for restrictive references, and cover limits, read-only access, model APIs, Artisan, and Filament. The same schema/user administration privileges and isolation requirements apply.
 
 ## Pull requests
 

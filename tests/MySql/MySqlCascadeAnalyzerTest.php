@@ -94,6 +94,16 @@ final class MySqlCascadeAnalyzerTest extends MySqlTestCase
         self::assertSame('0015', $preview->rootKey);
         self::assertSame(1, $preview->rowsFor('app_ord`ers'));
         self::assertSame(2, $preview->totalAffectedRows());
+
+        $before = $this->rowCounts(['app_use`rs', 'app_ord`ers']);
+        $this->pdo->beginTransaction();
+        $this->pdo->exec("DELETE FROM `app_use``rs` WHERE `key``id` = '0015'");
+        $after = $this->rowCounts(['app_use`rs', 'app_ord`ers']);
+        $this->pdo->rollBack();
+
+        foreach ($before as $table => $count) {
+            self::assertSame($count - $after[$table], $preview->rowsFor($table));
+        }
     }
 
     public function test_it_binds_record_keys_instead_of_interpolating_them(): void
@@ -294,7 +304,8 @@ final class MySqlCascadeAnalyzerTest extends MySqlTestCase
         $this->pdo->rollBack();
     }
 
-    public function test_a_select_only_account_can_preview_without_write_privileges(): void
+    #[DataProvider('readOnlyPrivileges')]
+    public function test_read_only_accounts_require_visible_foreign_key_metadata(string $privileges): void
     {
         $this->createBasicCascade();
         $username = 'cp_select_'.bin2hex(random_bytes(5));
@@ -302,14 +313,25 @@ final class MySqlCascadeAnalyzerTest extends MySqlTestCase
 
         try {
             $schema = ReadConnection::quote($this->schema);
-            $this->admin->exec("GRANT SELECT ON {$schema}.* TO '{$username}'@'%'");
+            $this->admin->exec("GRANT {$privileges} ON {$schema}.* TO '{$username}'@'%'");
             $pdo = new PDO(getenv('CASCADE_PREVIEW_MYSQL_DSN'), $username, 'test-only', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
             $pdo->exec('USE '.$schema);
+
+            if ($privileges === 'SELECT' && stripos($this->pdo->getAttribute(PDO::ATTR_SERVER_VERSION), 'mariadb') !== false) {
+                $this->expectException(PreviewException::class);
+                $this->expectExceptionMessage('REFERENCES privileges');
+            }
 
             self::assertSame(6, (new MySqlCascadeAnalyzer($pdo))->preview('users', 15)->totalAffectedRows());
         } finally {
             $this->admin->exec("DROP USER '{$username}'@'%'");
         }
+    }
+
+    public static function readOnlyPrivileges(): iterable
+    {
+        yield 'SELECT only' => ['SELECT'];
+        yield 'SELECT and metadata visibility' => ['SELECT, REFERENCES'];
     }
 
     public function test_an_unrelated_unsupported_table_does_not_block_the_preview(): void
@@ -370,7 +392,9 @@ final class MySqlCascadeAnalyzerTest extends MySqlTestCase
 
     public function test_it_rejects_references_to_non_unique_parent_columns(): void
     {
-        if (version_compare($this->pdo->getAttribute(PDO::ATTR_SERVER_VERSION), '8.4.0', '>=')) {
+        $version = $this->pdo->getAttribute(PDO::ATTR_SERVER_VERSION);
+
+        if (stripos($version, 'mariadb') === false && version_compare($version, '8.4.0', '>=')) {
             $this->pdo->exec('SET SESSION restrict_fk_on_non_standard_key = OFF');
         }
 

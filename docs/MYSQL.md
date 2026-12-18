@@ -1,10 +1,12 @@
-# MySQL analysis
+# MySQL and MariaDB analysis
 
 `MySqlCascadeAnalyzer` accepts a PDO connection with a selected database and previews one record identified by its table's primary key. The connection name is a label recorded in the report; the PDO connection determines the actual database.
 
 ## Supported schemas
 
-MySQL 8.0 and 8.4 are covered by real database integration tests. MariaDB, other PDO drivers, and MySQL versions below 8.0 are rejected. Newer MySQL versions are not part of the compatibility matrix.
+MySQL 8.0/8.4 and MariaDB 10.11/11.4 are covered by real database integration tests. The analyzer requires the `mysql` PDO driver for both engines. MySQL below 8.0, MariaDB below 10.11, and other PDO drivers are rejected. Newer server versions are accepted but are outside the tested compatibility matrix.
+
+MariaDB is detected through `VERSION()`, including version strings with the `5.5.5-` compatibility prefix. The existing `MySqlCascadeAnalyzer` class serves both engines; report objects, limits, Artisan exit codes, and Filament actions keep the same APIs. Foreign keys are discovered through each engine's `information_schema` tables, grouping by child table and constraint name to respect [MariaDB's constraint-name scope](https://mariadb.com/docs/server/ha-and-performance/optimization-and-tuning/optimization-and-indexes/foreign-keys).
 
 Every reachable table must use InnoDB and have one primary key column with an integer, `CHAR`, `VARCHAR`, `BINARY`, or `VARBINARY` data type. String keys and unsigned `BIGINT` keys exceeding PHP's integer range are preserved without casting them to integers. Binary root keys are valid for querying and `toArray()`; encode the root key in the returned array before JSON export if its bytes are not valid UTF-8.
 
@@ -65,7 +67,9 @@ Invalid analyzer arguments and invalid limit settings throw `InvalidArgumentExce
 
 The analyzer uses the supplied connection and its current transaction/isolation context. It does not start, commit, or roll back transactions. If you need a consistent data snapshot across multiple queries, arrange an appropriate InnoDB snapshot transaction in your application before analysis. A snapshot still does not guarantee that a later deletion sees the same rows. Concurrent schema changes are not covered by a data snapshot.
 
-The account needs `SELECT` access to all relevant tables and visibility of their foreign key metadata. A SELECT-only account is sufficient in a self-contained schema. MySQL filters `information_schema` by account privileges, so inaccessible referencing tables can hide constraints. Use an account that sees every table that can reference this database. Do not treat a preview under incomplete metadata visibility as a complete cross-database impact assessment. The package does not escalate database privileges or infer hidden constraints.
+The account needs `SELECT` access to all relevant tables and visibility of their foreign key metadata. A SELECT-only account is sufficient on MySQL in a self-contained schema. On the tested MariaDB versions, grant `SELECT, REFERENCES` on the relevant schema: `SELECT` alone hides delete rules in `REFERENTIAL_CONSTRAINTS`. The analyzer throws `PreviewException` when a visible incoming foreign key has an unreadable delete rule, rather than silently omitting it. No data-write privilege is required.
+
+Both engines filter `information_schema` by account privileges, so inaccessible referencing tables can hide constraints. Use an account that sees every table that can reference this database. Do not treat a preview under incomplete metadata visibility as a complete cross-database impact assessment. The package does not escalate database privileges or infer hidden constraints.
 
 Use the same database server and schema that will execute the delete; a read replica may lag. In Laravel, `DB::connection('mysql')->getPdo()` obtains the write connection's PDO handle. The analyzer does not merge tenant connections or discover application-level cascades.
 
@@ -75,4 +79,4 @@ Use the same database server and schema that will execute the delete; a read rep
 
 The report includes matching `RESTRICT` and `NO ACTION` references to every affected parent, including cascade descendants. Counts are per constraint, use MySQL comparisons, and do not contribute to cascade totals. Blocker tables do not need a primary key; composite foreign keys and visible cross-schema references remain unsupported. Count queries share `max_queries`; `max_rows` bounds cascade row discovery, not aggregate blocker counts. Server/connection timeouts govern count-query duration.
 
-The report is conservative: references are retained even when the same rows are reachable by a cascade path. MySQL checks constraints during execution, so overlapping paths can require manual review. `hasBlockers()` indicates restrictive references were found, not a simulation of deletion order. An empty list does not guarantee deletion success. Existing metadata-visibility and concurrency limitations apply.
+The report is conservative: references are retained even when the same rows are reachable by a cascade path. MySQL and MariaDB check constraints during execution, so overlapping paths can require manual review. `hasBlockers()` indicates restrictive references were found, not a simulation of deletion order. An empty list does not guarantee deletion success. Existing metadata-visibility and concurrency limitations apply.

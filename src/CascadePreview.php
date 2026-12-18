@@ -60,8 +60,8 @@ final readonly class CascadePreview
 
         $connection = $model->getConnection();
 
-        if ($connection->getDriverName() !== 'mysql') {
-            throw new UnsupportedDatabase('Cascade previews require a Laravel MySQL connection.');
+        if (! in_array($connection->getDriverName(), ['mysql', 'mariadb'], true)) {
+            throw new UnsupportedDatabase('Cascade previews require a Laravel MySQL or MariaDB connection.');
         }
 
         $limits = new AnalysisLimits(

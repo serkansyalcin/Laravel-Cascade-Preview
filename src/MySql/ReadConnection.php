@@ -23,17 +23,23 @@ final class ReadConnection
         private readonly AnalysisLimits $limits,
     ) {
         if ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) !== 'mysql') {
-            throw new UnsupportedDatabase('Cascade previews require a MySQL PDO connection.');
+            throw new UnsupportedDatabase('Cascade previews require a MySQL PDO connection for MySQL or MariaDB.');
         }
 
         [$schema, $version, $checks] = $this->select('SELECT DATABASE(), VERSION(), @@SESSION.foreign_key_checks')[0];
 
-        if (stripos($version, 'mariadb') !== false || version_compare($version, '8.0.0', '<')) {
-            throw new UnsupportedDatabase('Cascade previews require MySQL 8.0 or newer; MariaDB is not supported.');
+        if (stripos($version, 'mariadb') !== false) {
+            // Some MariaDB servers include a MySQL compatibility prefix in their version.
+            if (! preg_match('/^(?:5\.5\.5-)?(\d+\.\d+\.\d+)-MariaDB\b/i', $version, $matches)
+                || version_compare($matches[1], '10.11.0', '<')) {
+                throw new UnsupportedDatabase('Cascade previews require MariaDB 10.11 or newer.');
+            }
+        } elseif (version_compare($version, '8.0.0', '<')) {
+            throw new UnsupportedDatabase('Cascade previews require MySQL 8.0 or newer.');
         }
 
         if (! is_string($schema) || $schema === '') {
-            throw new UnsupportedDatabase('Select a database on the MySQL connection before requesting a preview.');
+            throw new UnsupportedDatabase('Select a database on the MySQL or MariaDB connection before requesting a preview.');
         }
 
         if ((int) $checks !== 1) {

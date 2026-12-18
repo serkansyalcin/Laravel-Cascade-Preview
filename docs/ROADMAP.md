@@ -10,6 +10,19 @@ Laravel Cascade Preview is developed through small, reviewable pull requests. Th
 | 4 | `feat/04-filament-integration` | Optional per-record delete confirmation with table counts | The selected Filament versions are tested. Existing authorization and delete behavior are preserved. Incomplete previews never appear as complete reports. Core installation works without Filament. |
 | 5 | `release/0.1.0` | Compatibility table, final documentation, changelog, release notes, repository metadata | All release criteria pass; reviewed changes are merged before creating the `v0.1.0` tag and GitHub release. |
 
+## After v0.2.0
+
+Continue in issue order, with one focused branch and PR targeting `master` for each step. Update English documentation and `Unreleased` entries with each public change. Prepare releases from reviewed changes on `master`; tag only after CI succeeds on the exact release commit, following [the release process](RELEASING.md).
+
+| Issue | Branch | Deliverable |
+| --- | --- | --- |
+| [#12](https://github.com/serkansyalcin/laravel-cascade-preview/issues/12) | `feat/mariadb-support` | MariaDB 10.11/11.4 support, real database tests, and both Laravel connection drivers. |
+| [#13](https://github.com/serkansyalcin/laravel-cascade-preview/issues/13) | `feat/postgresql-analyzer` | Dedicated PostgreSQL analyzer and engine-specific constraint semantics. |
+| [#14](https://github.com/serkansyalcin/laravel-cascade-preview/issues/14) | `feat/sqlite-support` | SQLite metadata inspection, enforcement checks, and actual-delete tests. |
+| [#15](https://github.com/serkansyalcin/laravel-cascade-preview/issues/15) | `feat/composite-keys` | Composite foreign keys and child primary keys, starting with MySQL. |
+| [#16](https://github.com/serkansyalcin/laravel-cascade-preview/issues/16) | `feat/self-referencing-cascades` | Supported self-referencing trees with bounded traversal and cycle errors. |
+| [#17](https://github.com/serkansyalcin/laravel-cascade-preview/issues/17) | `feat/set-null-impact` | Separate SET NULL update reports with verified operation semantics. |
+
 ## Counting rules
 
 - `totalAffectedRows()` includes the selected root record.
@@ -26,4 +39,4 @@ The engine must account for the configured connection and table prefix. Counts m
 
 ## Deferred
 
-PostgreSQL, SQLite, MariaDB-specific behavior, inferred Eloquent relationships, application-managed cascades, trigger analysis, and bulk deletion previews are outside the initial release. `SET NULL` impact reports and detailed deletion-blocker analysis can be considered separately after the cascade preview is reliable.
+PostgreSQL, SQLite, composite keys, self-referencing trees, and `SET NULL` impact reports are tracked above for separate PRs. Inferred Eloquent relationships, application-managed cascades, trigger analysis, and bulk deletion previews remain outside the current scope.

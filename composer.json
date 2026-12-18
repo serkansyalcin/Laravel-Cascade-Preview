@@ -1,12 +1,13 @@
 {
     "name": "serkansyalcin/laravel-cascade-preview",
-    "description": "Preview the database rows affected by MySQL ON DELETE CASCADE constraints before deleting a Laravel model.",
+    "description": "Preview the database rows affected by MySQL or MariaDB ON DELETE CASCADE constraints before deleting a Laravel model.",
     "type": "library",
     "license": "MIT",
     "keywords": [
         "laravel",
         "laravel-package",
         "mysql",
+        "mariadb",
         "foreign-key",
         "cascade",
         "delete-preview",
@@ -65,7 +66,7 @@
     "minimum-stability": "stable",
     "prefer-stable": true,
     "suggest": {
-        "ext-pdo_mysql": "Required to analyze MySQL cascade constraints.",
+        "ext-pdo_mysql": "Required to analyze MySQL or MariaDB cascade constraints.",
         "filament/actions": "^5.0 enables optional cascade preview delete actions."
     },
     "extra": {
@@ -95,6 +96,7 @@
             "/phpunit.xml.dist",
             "/pint.json",
             "/compose.testing.yml",
+            "/compose.mariadb-testing.yml",
             "/.dockerignore",
             "/.editorconfig",
             "/.gitattributes",

@@ -4,6 +4,16 @@ All notable changes to this project will be documented here. Releases follow [Se
 
 ## [Unreleased]
 
+### Added
+
+- MariaDB 10.11+ support through Laravel's `mariadb` or `mysql` driver and direct PDO analysis, preserving existing report, Artisan, and Filament APIs.
+- MariaDB 10.11/11.4 CI coverage for both Laravel connection drivers, using shared real-database fixtures and actual-delete comparisons.
+- An isolated MariaDB Docker test override and explicit server-version validation, including compatibility-prefixed version strings.
+
+### Fixed
+
+- Fail explicitly when a visible incoming foreign key has an unreadable delete rule instead of returning incomplete counts; MariaDB requires metadata visibility through `REFERENCES` privileges.
+
 ## [0.2.0] - 2026-12-16
 
 ### Added

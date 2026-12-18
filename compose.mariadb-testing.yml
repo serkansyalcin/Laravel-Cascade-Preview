@@ -1,0 +1,9 @@
+services:
+  mysql:
+    image: mariadb:${MARIADB_VERSION:-11.4}
+    healthcheck:
+      test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
+
+  tests:
+    environment:
+      CASCADE_PREVIEW_TEST_DRIVER: ${CASCADE_PREVIEW_TEST_DRIVER:-mariadb}
