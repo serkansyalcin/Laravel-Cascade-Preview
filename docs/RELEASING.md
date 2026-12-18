@@ -1,6 +1,6 @@
 # Release process
 
-Version-specific notes are stored in [docs/releases](releases), including the [v0.3.0 notes](releases/v0.3.0.md). Check [GitHub releases](https://github.com/serkansyalcin/laravel-cascade-preview/releases) and [Packagist](https://packagist.org/packages/serkansyalcin/laravel-cascade-preview) for published versions. Continue the same branch, PR, CI, and tag process for subsequent versions. The maintainer performs branch and tag pushes.
+Version-specific notes are stored in [docs/releases](releases), including the [v0.4.0 notes](releases/v0.4.0.md). Check [GitHub releases](https://github.com/serkansyalcin/laravel-cascade-preview/releases) and [Packagist](https://packagist.org/packages/serkansyalcin/laravel-cascade-preview) for published versions. Continue the same branch, PR, CI, and tag process for subsequent versions. The maintainer performs branch and tag pushes.
 
 For each release, add `docs/releases/vX.Y.Z.md`. The workflow accepts semantic version tags, requires successful master CI on the tagged commit, and publishes the matching release notes.
 
@@ -46,11 +46,11 @@ git switch master
 git pull --ff-only origin master
 
 # Wait for the Tests workflow on this exact master commit to succeed.
-git tag -a v0.3.0 -m "Laravel Cascade Preview v0.3.0"
-git push origin v0.3.0
+git tag -a v0.4.0 -m "Laravel Cascade Preview v0.4.0"
+git push origin v0.4.0
 ```
 
-The tag push triggers `.github/workflows/release.yml`. It verifies that the tagged commit belongs to `master` and has a successful Tests run on that exact commit, then publishes a GitHub release using the matching notes file (for example, `docs/releases/v0.3.0.md`). If CI is still running, wait for success and rerun the failed Release workflow. The workflow does not publish to Packagist. Do not create the tag from an unmerged feature branch.
+The tag push triggers `.github/workflows/release.yml`. It verifies that the tagged commit belongs to `master` and has a successful Tests run on that exact commit, then publishes a GitHub release using the matching notes file (for example, `docs/releases/v0.4.0.md`). If CI is still running, wait for success and rerun the failed Release workflow. The workflow does not publish to Packagist. Do not create the tag from an unmerged feature branch.
 
 If publishing manually instead, use the title **Laravel Cascade Preview vX.Y.Z** for the selected tag. Include the supported versions, installation command, a short working example, and known limitations. Select the prerelease flag only when deliberately publishing an evaluation release; the current automated workflow publishes regular releases. Tags identify reviewed release commits; do not move a published tag to another commit.
 

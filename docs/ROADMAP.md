@@ -1,6 +1,6 @@
 # Roadmap
 
-Laravel Cascade Preview is developed through small, reviewable pull requests. The report foundation, database analyzers, Laravel integration, and optional Filament 5 actions are implemented. [v0.3.0](releases/v0.3.0.md) brings MariaDB, PostgreSQL, and SQLite support alongside MySQL. The steps below record the initial delivery sequence and follow-up issues.
+Laravel Cascade Preview is developed through small, reviewable pull requests. The report foundation, database analyzers, Laravel integration, and optional Filament 5 actions are implemented. [v0.3.0](releases/v0.3.0.md) brings MariaDB, PostgreSQL, and SQLite support alongside MySQL. [v0.4.0](releases/v0.4.0.md) adds composite child primary keys for SQLite pivot tables. The steps below record the initial delivery sequence and follow-up issues.
 
 | Step | Branch | Deliverable | Completion criteria |
 | --- | --- | --- | --- |
