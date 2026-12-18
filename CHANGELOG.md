@@ -4,6 +4,8 @@ All notable changes to this project will be documented here. Releases follow [Se
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-18
+
 ### Added
 
 - SQLite 3.37+ support through Laravel's `sqlite` driver and direct `SqliteCascadeAnalyzer`, with explicit enforcement/key checks, conservative deferred-reference reports, and actual-delete integration tests.
