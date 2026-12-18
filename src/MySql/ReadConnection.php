@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CascadePreview\MySql;
 
 use CascadePreview\Analysis\AnalysisLimits;
+use CascadePreview\Analysis\ReadConnection as ReadConnectionContract;
 use CascadePreview\Exceptions\AnalysisLimitExceeded;
 use CascadePreview\Exceptions\PreviewException;
 use CascadePreview\Exceptions\UnsupportedDatabase;
@@ -12,7 +13,7 @@ use PDO;
 use PDOException;
 
 /** @internal A fresh query budget and schema context are created for each preview. */
-final class ReadConnection
+final class ReadConnection implements ReadConnectionContract
 {
     public readonly string $schema;
 

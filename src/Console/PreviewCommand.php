@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CascadePreview\Console;
 
+use CascadePreview\Analysis\AnalyzerFactory;
 use CascadePreview\CascadePreview;
 use CascadePreview\Exceptions\PreviewException;
 use Illuminate\Console\Command;
@@ -23,7 +24,7 @@ final class PreviewCommand extends Command
         {--force : Preview physical deletion, including soft-deleted roots}
         {--format=text : Output format: text or json}';
 
-    protected $description = 'Preview MySQL or MariaDB cascade deletions without deleting any records';
+    protected $description = 'Preview database cascade deletions without deleting any records';
 
     public function handle(CascadePreview $previewer): int
     {
@@ -56,8 +57,8 @@ final class PreviewCommand extends Command
                 $model->setConnection($this->option('connection'));
             }
 
-            if (! in_array($model->getConnection()->getDriverName(), ['mysql', 'mariadb'], true)) {
-                throw new InvalidArgumentException('Cascade previews require a Laravel MySQL or MariaDB connection.');
+            if (! AnalyzerFactory::supports($model->getConnection()->getDriverName())) {
+                throw new InvalidArgumentException('Cascade previews require a Laravel MySQL, MariaDB, or PostgreSQL connection.');
             }
 
             $query = $model->newQuery()->useWritePdo();

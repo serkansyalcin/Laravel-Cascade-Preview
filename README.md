@@ -9,7 +9,7 @@
 
 See what a delete will affect before you confirm it.
 
-Laravel Cascade Preview counts the rows that MySQL or MariaDB can delete through `ON DELETE CASCADE` foreign keys. It follows nested constraints, counts each affected row once, and returns a per-table report without deleting anything.
+Laravel Cascade Preview counts the rows that MySQL, MariaDB, or PostgreSQL can delete through `ON DELETE CASCADE` foreign keys. It follows nested constraints, counts each affected row once, and returns a per-table report without deleting anything.
 
 ## Filament preview
 
@@ -106,9 +106,9 @@ The facade and service also expose `previewForceDelete($model)`. Already soft-de
 | 12 | 8.2 | 10 |
 | 13 | 8.3 | 11 |
 
-Database analysis requires PDO, `pdo_mysql`, and MySQL 8.0/8.4 or MariaDB 10.11/11.4 with InnoDB tables and foreign key checks enabled. Reachable tables must have a single integer or string primary key. Cascade constraints must use one column referencing a single-column unique key. Filament is not required.
+Database analysis requires PDO and either `pdo_mysql` for MySQL 8.0/8.4 or MariaDB 10.11/11.4, or `pdo_pgsql` for PostgreSQL 15/18. MySQL/MariaDB tables require InnoDB with foreign key checks enabled. PostgreSQL requires ordinary tables and enabled constraint triggers; [its schema and transaction scope](docs/POSTGRESQL.md) is explicit. Reachable tables must have a single integer or string primary key. Cascade constraints must use one column referencing a single-column unique key. Filament is not required.
 
-MariaDB connections can use Laravel's `mariadb` driver or an existing `mysql` driver configuration. Both use `pdo_mysql`; the server version is detected on each preview. MariaDB requires `SELECT, REFERENCES` privileges on the relevant schema for readable foreign key rules. MariaDB support is unreleased; the published v0.2.0 release supports MySQL only.
+MariaDB connections can use Laravel's `mariadb` driver or an existing `mysql` configuration; PostgreSQL uses `pgsql`. Server versions are detected on each preview. MariaDB requires `SELECT, REFERENCES` privileges on the relevant schema for readable foreign key rules. PostgreSQL requires schema `USAGE` and full `SELECT` on relevant tables. MariaDB and PostgreSQL support are unreleased; the published v0.2.0 release supports MySQL only.
 
 For development:
 
@@ -184,7 +184,7 @@ try {
 }
 ```
 
-See [Laravel behavior](docs/LARAVEL.md) and [MySQL/MariaDB behavior](docs/MYSQL.md) for connections, model keys, limits, and exception types.
+See [Laravel behavior](docs/LARAVEL.md), [MySQL/MariaDB behavior](docs/MYSQL.md), and [PostgreSQL behavior](docs/POSTGRESQL.md) for connections, model keys, limits, and exception types.
 
 ## Direct PDO analysis
 
@@ -204,7 +204,7 @@ $analyzer = new MySqlCascadeAnalyzer(
 $preview = $analyzer->preview('app_users', 15);
 ```
 
-Pass exact physical table names, including any prefix. The direct analyzer uses the supplied `AnalysisLimits`; the Laravel config is consumed by the model/facade/service APIs. `MySqlCascadeAnalyzer` also accepts PDO connections to MariaDB; its class name remains unchanged.
+Pass exact physical table names, including any prefix. The direct analyzer uses the supplied `AnalysisLimits`; the Laravel config is consumed by the model/facade/service APIs. `MySqlCascadeAnalyzer` also accepts PDO connections to MariaDB; use `PostgreSqlCascadeAnalyzer` for PostgreSQL connections.
 
 ## Scope and limitations
 
@@ -258,6 +258,8 @@ composer lint                 # PHP formatting
 composer check                # Metadata, formatting, and default tests
 composer test:mysql           # Core analyzer against real MySQL or MariaDB
 composer test:laravel-mysql    # Eloquent APIs against real MySQL or MariaDB
+composer test:pgsql           # Core analyzer against real PostgreSQL
+composer test:laravel-pgsql    # Eloquent APIs against real PostgreSQL
 ```
 
 Run both database suites in isolated Docker containers:
@@ -267,7 +269,7 @@ docker compose -f compose.testing.yml up --build --abort-on-container-exit --exi
 docker compose -f compose.testing.yml down --volumes
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for MariaDB Docker commands, server credentials, and compatible dependency versions. CI covers Laravel 12 on PHP 8.2–8.5 and Laravel 13 on PHP 8.3–8.5, with MySQL 8.0/8.4 and MariaDB 10.11/11.4 integration jobs for both framework versions. MariaDB jobs exercise both Laravel connection drivers.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for MariaDB/PostgreSQL Docker commands, server credentials, and compatible dependency versions. CI covers Laravel 12 on PHP 8.2–8.5 and Laravel 13 on PHP 8.3–8.5, with MySQL 8.0/8.4, MariaDB 10.11/11.4, and PostgreSQL 15/18 integration jobs for both framework versions. MariaDB jobs exercise both Laravel connection drivers.
 
 ## Contributing
 

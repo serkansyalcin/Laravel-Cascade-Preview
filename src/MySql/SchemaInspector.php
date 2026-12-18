@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace CascadePreview\MySql;
 
+use CascadePreview\Analysis\ForeignKey;
+use CascadePreview\Analysis\SchemaInspector as SchemaInspectorContract;
+use CascadePreview\Analysis\TableDefinition;
 use CascadePreview\Exceptions\PreviewException;
 use CascadePreview\Exceptions\UnsupportedSchema;
 
 /** @internal Inspects only tables reachable through ON DELETE CASCADE. */
-final readonly class SchemaInspector
+final readonly class SchemaInspector implements SchemaInspectorContract
 {
     public function __construct(private ReadConnection $connection) {}
 

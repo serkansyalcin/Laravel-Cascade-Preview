@@ -201,3 +201,54 @@ jobs:
           CASCADE_PREVIEW_MYSQL_USER: root
           CASCADE_PREVIEW_MYSQL_PASSWORD: cascade-preview-tests
           CASCADE_PREVIEW_TEST_DRIVER: ${{ matrix.driver }}
+
+  postgres:
+    name: PostgreSQL ${{ matrix.postgres }} / Laravel ${{ matrix.laravel }} / PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres: ['15', '18']
+        laravel: ['12.*', '13.*']
+        include:
+          - laravel: '12.*'
+            testbench: '10.*'
+            php: '8.2'
+          - laravel: '13.*'
+            testbench: '11.*'
+            php: '8.5'
+    services:
+      postgres:
+        image: postgres:${{ matrix.postgres }}
+        env:
+          POSTGRES_DB: cascade_preview_tests
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: cascade-preview-tests
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd="pg_isready -U postgres -d cascade_preview_tests"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: dom, intl, mbstring, pdo_pgsql, xml, xmlwriter, zip
+          coverage: none
+          tools: composer:v2
+      - name: Install dependencies
+        run: |
+          composer require "illuminate/support:${{ matrix.laravel }}" --no-update --no-interaction
+          composer require "orchestra/testbench:${{ matrix.testbench }}" --dev --no-update --no-interaction
+          composer update --prefer-dist --no-interaction --no-progress
+      - name: Run PostgreSQL and Laravel integration tests
+        run: |
+          composer test:pgsql
+          composer test:laravel-pgsql
+        env:
+          CASCADE_PREVIEW_PGSQL_DSN: pgsql:host=127.0.0.1;port=${{ job.services.postgres.ports['5432'] }};dbname=cascade_preview_tests
+          CASCADE_PREVIEW_PGSQL_USER: postgres
+          CASCADE_PREVIEW_PGSQL_PASSWORD: cascade-preview-tests

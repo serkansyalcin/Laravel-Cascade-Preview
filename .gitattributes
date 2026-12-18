@@ -9,4 +9,5 @@
 /pint.json export-ignore
 /compose.testing.yml export-ignore
 /compose.mariadb-testing.yml export-ignore
+/compose.pgsql-testing.yml export-ignore
 /.dockerignore export-ignore
